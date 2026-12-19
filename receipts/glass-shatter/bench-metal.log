@@ -1,0 +1,15 @@
+[metal4-gpu-query+c11-commit] lattice 1170x2532
+  1170x2532 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 66.9 / 71.3 / 152.7 ns per active observer (944 batches, best of 5 passes), restore_abs_err=0, 14.4 s
+  1170x2532 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 68.6 / 76.2 / 109.1 ns per active observer (1212 batches, best of 5 passes), restore_abs_err=0, 5.7 s
+  1170x2532 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 69.8 / 77.4 / 154.8 ns per active observer (1429 batches, best of 5 passes), restore_abs_err=0, 7.9 s
+  1170x2532 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 70.3 / 76.9 / 113.5 ns per active observer (1663 batches, best of 5 passes), restore_abs_err=0, 13.6 s
+  1170x2532 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 71.5 / 97.2 / 134.0 ns per active observer (1684 batches, best of 5 passes), restore_abs_err=0, 67.9 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.069, slope 0.0069) C4=1 (p95 1.363, p99 1.419) C5=1 (slope 0.998) C6=1 C7=1 C8=1
+[metal4-gpu-query+c11-commit] lattice 3840x2160
+  3840x2160 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 64.0 / 69.1 / 93.0 ns per active observer (3145 batches, best of 5 passes), restore_abs_err=0, 57.2 s
+  3840x2160 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 68.1 / 71.8 / 78.6 ns per active observer (4037 batches, best of 5 passes), restore_abs_err=0, 15.9 s
+  3840x2160 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 70.3 / 74.0 / 87.2 ns per active observer (4604 batches, best of 5 passes), restore_abs_err=0, 21.8 s
+  3840x2160 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 74.2 / 98.4 / 109.9 ns per active observer (5328 batches, best of 5 passes), restore_abs_err=0, 36.7 s
+  3840x2160 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 71.5 / 83.0 / 109.6 ns per active observer (5990 batches, best of 5 passes), restore_abs_err=0, 88.0 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.160, slope 0.0134) C4=1 (p95 1.424, p99 1.398) C5=1 (slope 0.997) C6=1 C7=1 C8=1
+[metal] api_path=Metal 4 (MTL4CommandQueue, MTL4CommandBuffer, MTL4ArgumentTable, MTL4Compiler) dispatches=171792 cross_audit_frames=270 gpu_state_mismatch=1685766 cpu_state_mismatch=1685766

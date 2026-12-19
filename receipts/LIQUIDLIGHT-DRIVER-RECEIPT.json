@@ -1,0 +1,854 @@
+{
+ "schema": "liquidlight.driver-verification.v0",
+ "provenance_tag": "measured",
+ "node": "v26.15.0",
+ "platform": "darwin-arm64",
+ "core_wasm_bytes": 95936,
+ "checks": 132,
+ "failed": 0,
+ "measured": {
+  "mobile_cold_frame_ms_wasm": 277.8,
+  "mobile_arena_bytes": 219217920,
+  "storm": {
+   "notifications": 468,
+   "frames": 43,
+   "presents": 34,
+   "idleFrames": 9,
+   "requests": 43,
+   "framesUnwound": 40
+  },
+  "persist": {
+   "lattice": "780x1688",
+   "snapshot_bytes": 133890048,
+   "build_ms_wasm": 169.8,
+   "restore_ms_wasm": 53.7
+  },
+  "denserender": {
+   "records": 133941,
+   "phase_feed_particles": 16743
+  },
+  "site_aquariuslab.org": {
+   "lattice": "780x1688",
+   "sealed_bytes": 126287872,
+   "stored_bytes": 2423820,
+   "first_load_ms_wasm": 200.7,
+   "restored_load_ms_wasm": 153
+  },
+  "site_colony.technology": {
+   "lattice": "780x1688",
+   "sealed_bytes": 126287872,
+   "stored_bytes": 2423820,
+   "first_load_ms_wasm": 230.7,
+   "restored_load_ms_wasm": 159.7
+  },
+  "adapters": {
+   "targets": [
+    "glass",
+    "water",
+    "beach",
+    "brot",
+    "fluid",
+    "denserender",
+    "jolt",
+    "aquariuslab.org",
+    "colony.technology"
+   ],
+   "integration_points_verified": 42,
+   "integration_points_unverified": 5
+  }
+ },
+ "results": [
+  {
+   "section": "core",
+   "name": "core module has 0 imports",
+   "ok": true,
+   "detail": "95936 bytes, 64 exports"
+  },
+  {
+   "section": "core",
+   "name": "a module with an import is refused (negative_control)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "core",
+   "name": "display table: 1,024 codes, monotonic, 0 to 255",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "start() writes no pixel and leaves the drawing buffer alone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "start() requests exactly one display opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "ResizeObserver asks for the device-pixel content box",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "drawing buffer is 1170 x 2532 device pixels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "lattice is 1170 x 2532 observers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "every size write happened inside the callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "first opportunity: exactly one write, covering the whole surface",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "cold frame woke every observer once",
+   "ok": true,
+   "detail": "2962440 observers, max steps 12"
+  },
+  {
+   "section": "1:1",
+   "name": "step budget held",
+   "ok": true,
+   "detail": "max 12"
+  },
+  {
+   "section": "1:1",
+   "name": "still surface comes to rest: no callback is queued",
+   "ok": true,
+   "detail": "1 further opportunities"
+  },
+  {
+   "section": "1:1",
+   "name": "at rest every observer sleeps (N3a = 0)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "audit: full recompute equals the persistent lattice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "seal audit and parity scan",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "display memory equals the present buffer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "reference world set its rewind anchor at rest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "1:1",
+   "name": "demand-driven: 600 idle opportunities request 0 frames and write 0 pixels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "contract",
+   "name": "event storm: 0 writes outside a frame callback",
+   "ok": true,
+   "detail": "468 notifications between frames"
+  },
+  {
+   "section": "contract",
+   "name": "at most one present per display opportunity",
+   "ok": true,
+   "detail": "33 presents in 41 frames"
+  },
+  {
+   "section": "contract",
+   "name": "requests coalesce: at most one callback queued at any time",
+   "ok": true,
+   "detail": "41 requests"
+  },
+  {
+   "section": "contract",
+   "name": "fracture released and the world came back to rest",
+   "ok": true,
+   "detail": "settled after 38 opportunities, world tick 65"
+  },
+  {
+   "section": "contract",
+   "name": "at rest after the storm: no callback queued",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "contract",
+   "name": "audit after the fracture: 0 state_mismatch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "contract",
+   "name": "display memory equals the present buffer after incremental writes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "contract",
+   "name": "the fracture changed the image",
+   "ok": true,
+   "detail": "724388 bytes differ from the intact surface"
+  },
+  {
+   "section": "contract",
+   "name": "an input with no optical effect costs a frame and 0 writes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "contract",
+   "name": "rewind() writes nothing outside the callback",
+   "ok": true,
+   "detail": "40 frames unwound"
+  },
+  {
+   "section": "contract",
+   "name": "rewind: one present restores the intact surface byte for byte",
+   "ok": true,
+   "detail": "restore_abs_err 0"
+  },
+  {
+   "section": "contract",
+   "name": "rewind: header chain equals the anchor chain",
+   "ok": true,
+   "detail": "69c46bd7cb754cfc"
+  },
+  {
+   "section": "contract",
+   "name": "rewind: audit, seal and parity hold",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "camera plane stays the full surface",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "writes stay inside the visible rows (to the cell boundary)",
+   "ok": true,
+   "detail": "visible rows 1328, cell boundary 1328"
+  },
+  {
+   "section": "visible",
+   "name": "rows outside the visible rectangle are held, not observed",
+   "ok": true,
+   "detail": "280800 held observers"
+  },
+  {
+   "section": "visible",
+   "name": "visible addresses show the same image as the unobstructed surface",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "both worlds settled on the same tick",
+   "ok": true,
+   "detail": "tick 65"
+  },
+  {
+   "section": "visible",
+   "name": "hidden rows were never written while hidden",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "the hidden rows hold pending changes",
+   "ok": true,
+   "detail": "1123200 bytes differ from the unobstructed surface"
+  },
+  {
+   "section": "visible",
+   "name": "retracting chrome writes nothing outside the callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "revealed addresses are observed and the whole surface equals the unobstructed one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "after the reveal: 0 held observers, audit exact",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "visible",
+   "name": "no resize happened: the lattice was never rebuilt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "resize",
+   "name": "rotation: the notification changes no size and writes no pixel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "resize",
+   "name": "rotation: the next callback resizes buffer and lattice together",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "resize",
+   "name": "rotation: one write for the new surface, inside the callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "resize",
+   "name": "rotation: audit exact on the new lattice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "resize",
+   "name": "fractional DPR: the device-pixel content box decides the size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "persist",
+   "name": "altered snapshot refused: 32 of 32 single-bit changes in observers",
+   "ok": true,
+   "detail": "32/32"
+  },
+  {
+   "section": "persist",
+   "name": "altered snapshot refused: 32 of 32 single-bit changes in cells",
+   "ok": true,
+   "detail": "32/32"
+  },
+  {
+   "section": "persist",
+   "name": "altered snapshot refused: 32 of 32 single-bit changes in plate",
+   "ok": true,
+   "detail": "32/32"
+  },
+  {
+   "section": "persist",
+   "name": "restored surface: one frame, one write, no lattice build",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "persist",
+   "name": "restored surface: display memory equals the stored surface",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "persist",
+   "name": "restored surface: at rest, audit exact, seal holds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "persist",
+   "name": "altered display bytes in a snapshot are replaced from the observers",
+   "ok": true,
+   "detail": "64 pixels derived"
+  },
+  {
+   "section": "persist",
+   "name": "altered lattice at load: refused, surface rebuilt from the world",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "read() is synchronous and reports device pixels and the visible rectangle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "handles are nonzero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "one callback per subscriber per opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "serials are unique per opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "all subscribers share one host request per opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "callback time is the display timestamp",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "no subscriber, no request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "cancel() removes the callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "the clock writes no pixel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "stage: installed, registers and mounts an instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "stage.acquire(): module, bytes and instance of the supplied program",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "stage.acquire(): a site loader is used verbatim",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "beach and brot install the same stage interface",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "stage.acquire() without a program is refused (negative_control)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "driver facade: callbacks run inside the frame, once per opportunity, before the write",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage1",
+   "name": "driver facade: the view reports the lattice size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "water: 8,192 parcels deposit and the lattice audits exact",
+   "ok": true,
+   "detail": "8192 deposits"
+  },
+  {
+   "section": "stage2",
+   "name": "water: the deposits changed the image",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "water: parcels at rest emit 0 deposits and wake 0 observers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "water: 64 moving parcels emit 128 deposits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "water: removing every deposit returns the accumulators and the image exactly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "exchange feed: 30 frames of 500 item changes stay exact with no refusal",
+   "ok": true,
+   "detail": "26306 exchanges, 14526 journal entries"
+  },
+  {
+   "section": "stage2",
+   "name": "exchange feed: the feed returns its exchanges and the driver rewind restores accumulators, image and chain",
+   "ok": true,
+   "detail": "60 frames unwound"
+  },
+  {
+   "section": "stage2",
+   "name": "logged deposits: the 4,097th between anchors is refused with the state unchanged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "beach: the wet columns of the record deposit",
+   "ok": true,
+   "detail": "19200 columns"
+  },
+  {
+   "section": "stage2",
+   "name": "beach: an unchanged record emits 0 deposits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "beach: 50 dried columns change 50 deposits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "fluid: 5,000 parcels deposit through project()",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "fluid: parcels that leave the frame are removed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "fluid: exact removal returns the accumulators",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "brot: submit() writes nothing and requests one opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "brot: every device pixel shows its own plate value",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "brot: at rest every observer sleeps and the seal holds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "brot: an identical plate presents 0 pixels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "brot: a changed 64 x 32 tile presents exactly its rectangle",
+   "ok": true,
+   "detail": "200,100 64x32"
+  },
+  {
+   "section": "stage2",
+   "name": "brot: a publication with its changed rectangle re-observes only the columns under it",
+   "ok": true,
+   "detail": "1024 observers re-observed for a 32 x 16 change"
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: increments equal the engine formula",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: 133,941 real records parse and every phase lies on Z_M",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: 900 forward frames return every phase to its start",
+   "ok": true,
+   "detail": "527 ms for 120546900 particle steps"
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: one frame moves the state (negative_control for the closure check)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: phase feed deposits and audits exact",
+   "ok": true,
+   "detail": "16743 particles, 16743 deposits"
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: 5 frames forward and 5 back return phases, accumulators and image exactly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: clearing the feed returns the vacuum accumulators",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: trail points deposit; points with opacity 0 hold nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "denserender: trail feed removal is exact",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "jolt: exact device-pixel size at DPR 3 (the sheet caps DPR at 2)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "jolt: the sheet draws while it moves and requests nothing at rest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "jolt: wake() gives one draw per opportunity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "stage2",
+   "name": "jolt: a stopped sheet draws nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: first load builds, comes to rest and stores the sealed surface",
+   "ok": true,
+   "detail": "126287872 bytes sealed, 2423820 bytes stored"
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: the surface style is the full camera plane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: the stage shares the surface's display clock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: second load restores: 1 frame, 1 write, 0 observers woken",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: restored display memory equals the first load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: scroll notification writes nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: scroll re-deposits only the moved slabs and presents a bounded rectangle",
+   "ok": true,
+   "detail": "5064 deposits, wrote 608x1376"
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: restored-then-scrolled equals built-at-that-scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "aquariuslab.org: an altered stored surface is refused; the page builds from its layout",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: first load builds, comes to rest and stores the sealed surface",
+   "ok": true,
+   "detail": "126287872 bytes sealed, 2423820 bytes stored"
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: the surface style is the full camera plane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: no stage is installed on a static site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: second load restores: 1 frame, 1 write, 0 observers woken",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: restored display memory equals the first load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: scroll notification writes nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: scroll re-deposits only the moved slabs and presents a bounded rectangle",
+   "ok": true,
+   "detail": "5064 deposits, wrote 608x1376"
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: restored-then-scrolled equals built-at-that-scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "colony.technology: an altered stored surface is refused; the page builds from its layout",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "jolt: sheet panels deposit as slabs and the surface rests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "site",
+   "name": "layout feed: an unmoved slab emits 0 deposits; clear() is exact",
+   "ok": true,
+   "detail": "53 deposits to build, 50 to move one slab"
+  },
+  {
+   "section": "site",
+   "name": "cell feed: repeated identical updates emit nothing; removal is exact",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "source",
+   "name": "driver: zero imports (one self-contained ESM module)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "source",
+   "name": "driver: no timer and no off-callback draw path",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "source",
+   "name": "adapters: only relative imports, and no adapter writes pixels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "source",
+   "name": "adapters: nine targets registered with their integration points",
+   "ok": true,
+   "detail": "42 integration points read in refs/, 5 labelled unverified"
+  },
+  {
+   "section": "source",
+   "name": "adapters: every verified integration point names a file present in refs/",
+   "ok": true,
+   "detail": "42 files"
+  },
+  {
+   "section": "source",
+   "name": "reference page: viewport-fit=cover, one canvas, one control, three local modules, no external resource",
+   "ok": true,
+   "detail": "../liquidlight-driver.mjs, ../adapters/glass.mjs, ../../wasm/liquidlight_core.wasm"
+  }
+ ]
+}

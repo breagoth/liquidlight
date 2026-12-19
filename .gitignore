@@ -1,0 +1,9 @@
+# build products and scratch
+build/
+tools/__pycache__/
+__pycache__/
+*.pyc
+.DS_Store
+
+# optional local reference checkouts (never tracked)
+refs/

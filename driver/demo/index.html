@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  liquidlight reference surface: one glass of water, one press, one rewind.
+
+  Interface intents (create-user-interfaces, UIF0):
+    canvas#surface   see the glass at rest; press anywhere to release the fracture
+    button#rewind    return to the intact glass; it exists only while the glass is broken
+  Nothing else is on the page. The canvas is the whole camera plane, edge to edge, behind browser chrome.
+  The one control keeps clear of the safe-area insets; the surface does not.
+
+  Serve this directory tree over HTTP (module scripts and wasm do not load from file URLs).
+  Optional query: ?n=10000 sets the entity count.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>liquidlight</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #surface { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; touch-action: none; }
+  #rewind {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.35); color: #fff; font: 22px/1 system-ui, sans-serif; cursor: pointer;
+  }
+  #rewind:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  #rewind[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="surface"></canvas>
+<button id="rewind" type="button" aria-label="Rewind to the intact glass" hidden>&#8634;</button>
+<script type="module">
+  import { createLiquidLight } from '../liquidlight-driver.mjs';
+  import { createGlassWorld } from '../adapters/glass.mjs';
+
+  const entities = Math.max(2, Math.min(1000000, Number(new URLSearchParams(location.search).get('n')) || 10000));
+  const button = document.getElementById('rewind');
+  const world = createGlassWorld({ entities });
+  const input = world.input, rewound = world.rewound;
+  world.input = (event, core, driver) => { input(event, core, driver); button.hidden = !world.broken; };
+  world.rewound = (core, driver) => { rewound(core, driver); button.hidden = true; };
+
+  const driver = await createLiquidLight({
+    canvas: document.getElementById('surface'),
+    wasm: new URL('../../wasm/liquidlight_core.wasm', import.meta.url),
+    world,
+  });
+  button.addEventListener('click', () => { driver.rewind(); });
+</script>
+</body>
+</html>

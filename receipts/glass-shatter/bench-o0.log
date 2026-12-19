@@ -1,0 +1,8 @@
+[cpu-c11-O0] lattice 1170x2532
+  1170x2532 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 439.2 / 505.4 / 599.9 ns per active observer (944 batches, best of 5 passes), restore_abs_err=0, 98.7 s
+  1170x2532 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 512.5 / 610.8 / 656.5 ns per active observer (1429 batches, best of 5 passes), restore_abs_err=0, 48.9 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.167, slope 0.0335) C4=1 (p95 1.209, p99 1.094) C5=1 (slope 1.104) C6=1 C7=1 C8=1
+[cpu-c11-O0] lattice 3840x2160
+  3840x2160 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 433.8 / 505.1 / 576.7 ns per active observer (3145 batches, best of 5 passes), restore_abs_err=0, 253.0 s
+  3840x2160 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 482.7 / 569.3 / 604.7 ns per active observer (4604 batches, best of 5 passes), restore_abs_err=0, 114.6 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.113, slope 0.0232) C4=1 (p95 1.127, p99 1.049) C5=1 (slope 1.157) C6=1 C7=1 C8=1

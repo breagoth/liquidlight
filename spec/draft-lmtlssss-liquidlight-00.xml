@@ -1,0 +1,2519 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude"
+     ipr="trust200902"
+     docName="draft-lmtlssss-liquidlight-00"
+     category="info"
+     submissionType="IETF"
+     tocInclude="true"
+     sortRefs="true"
+     symRefs="true"
+     version="3">
+  <front>
+    <title abbrev="liquidlight">liquidlight: A Universal Display-Observer Optical Transport Primitive over softspace and softerspace</title>
+    <seriesInfo name="Internet-Draft" value="draft-lmtlssss-liquidlight-00"/>
+    <author initials="" surname="lmtlssss" fullname="lmtlssss">
+      <organization>colony.technology</organization>
+      <address>
+        <email>lmtlssss@colony.technology</email>
+      </address>
+    </author>
+    <date year="2026" month="December" day="18"/>
+    <keyword>liquidlight</keyword>
+    <keyword>softspace</keyword>
+    <keyword>softerspace</keyword>
+    <keyword>display observer lattice</keyword>
+    <keyword>optical transport</keyword>
+    <keyword>associative observation field</keyword>
+    <keyword>Hilbert lattice</keyword>
+    <keyword>reversible computing</keyword>
+    <keyword>incremental additive-PRF seal</keyword>
+    <keyword>prehistory rewind</keyword>
+    <keyword>presentation contract</keyword>
+    <abstract>
+      <t>This document specifies liquidlight, a display-observer optical transport primitive built on softspace and softerspace. A physical display is a fixed lattice of W x H optical sensors read at a hardware cadence. liquidlight gives each device pixel one persistent 16-byte Pass H observer cavity, keeps the optical consequences of the world in a display-bounded field of 32-byte associative cell operators addressed by Skilling 3D Hilbert keys, and lets the world evolve on its own reversible schedule. One observer query reads at most K = 12 field records, so observation work per active pixel has a fixed bound that does not depend on the number of world entities.</t>
+      <t>Every observer carries an inline two-bit N3a wake state with four values (SLEEP, PHASE_TRACK, DELTA_OBSERVE, DISCONTINUITY). An observer wakes only when a record it reads changes bits. Every mutation of an observer, a cell, or a caustic-plate texel records a sparse N2 XOR tuple and moves a position-bound 128-bit additive SipHash-2-4-128 sum, and one display opportunity commits one 224-byte IMP-9 envelope. An involutory rewind restores an anchored state bit for bit.</t>
+      <t>The document gives the binary layouts (LiquidLightObserver16, LiquidLightCell32, LiquidLightPlate16, LiquidLightFrameHeader, and the 224-byte envelope), the associative transport algebra, the wake transitions, reverse-projected caustic footprint invalidation, the display-cadence presentation contract, the rewind and seal procedures, and a four-ledger accounting rule. It reports a three-stage glass-shatter experiment measured on Apple M6 with a C11 core, a 0-import wasm32 core, and a Metal 4 backend whose result vectors are equal.</t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="introduction">
+      <name>Introduction</name>
+      <t>A conventional renderer redoes work in proportion to world complexity on every refresh: each triangle, shard, droplet, and light path is rasterized or traced again whether or not anything a pixel sees has changed. The display does not need that. It asks one question per pixel per refresh: what radiance arrives at this sensor now.</t>
+      <t>liquidlight answers that question with three layers that are separated by declared boundaries.</t>
+      <ul>
+        <li>Layer 1, the world cavity, holds matter and advances it with a reversible integer step. It deposits each entity into exact additive accumulators. Matter at rest emits zero traffic.</li>
+        <li>Layer 2, the associative observation field, consolidates the optical effect of any amount of matter into fixed-size cell operators on an observer-aligned lattice. Its size depends on the display, not on the entity count.</li>
+        <li>Layer 3, the display observer lattice, holds one persistent observer per device pixel. An observer that reads only unchanged records stays asleep and costs zero reads and zero writes.</li>
+      </ul>
+      <t>The design follows the softspace discipline of <xref target="SOFTSPACE-04"/> and the closed-circulation results of <xref target="AQUARIUS-220"/>: interior steps are bijections, state changes are sparse N2 XOR deltas, control state rides in zero-byte N3a fields, integrity is an O(changed) IMP-9 seal, and accounting keeps separate ledgers. liquidlight adds the display as the boundary cut: the device pixel lattice and its presentation cadence are the place where observations leave the cavity.</t>
+      <t>The reference core performs zero floating-point operations. Every state transition and every query is fixed-point integer arithmetic, so equality of results across optimization levels, wasm32, and the GPU is a property of the text of the algorithm, and a digest chain checks it.</t>
+    </section>
+    <section anchor="conventions">
+      <name>Conventions and Requirements Language</name>
+      <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.</t>
+      <t>All multi-byte fields are little-endian. Bit ranges are written [high:low] with bit 0 the least significant. A lane is a 32-bit unsigned word. Qm.n names an unsigned fixed-point number with m integer bits and n fractional bits. Provenance tags (proved, measured, simulated) have the meaning given in <xref target="SOFTSPACE-04"/>.</t>
+    </section>
+    <section anchor="terminology">
+      <name>Terminology and System Model</name>
+      <t>The display observer lattice is the W x H device pixels of one display surface. The observer of pixel (x, y) has the permanent address a = y * W + x. Addresses are in device pixels, never in CSS pixels or scaled units.</t>
+      <t>A display opportunity is one presentation slot of the display hardware, delivered to software as one frame callback.</t>
+      <t>The observation field is the Layer-2 lattice. Its lateral axes are aligned with the observer lattice and its third axis is depth along the observer ray. A fine cell covers b x b device pixels (b = 2^cell_shift) and one of 8 depth slabs. A column is the set of 8 fine cells behind one b x b block.</t>
+      <t>The caustic plate is a 2^Lp x 2^Lp lattice of texels on the reference surface, in light space. A texel holds the irradiance that reaches the surface after shadowing and focusing by the matter above it.</t>
+      <t>An entity is one piece of world matter in Layer 1. The reference core defines thin refractive discs (shards), refractive spheres (droplets), and emissive scattering parcels.</t>
+      <t>A record is one LiquidLightObserver16, LiquidLightCell32, or LiquidLightPlate16.</t>
+      <t>A step is one Layer-2 record read by an observer query. K = 12 is the step budget.</t>
+      <t>An anchor is a state declared as the base of rewind history.</t>
+      <t>The three layers and their boundaries are:</t>
+      <artwork type="ascii-art"><![CDATA[
+     boundary cut B: entity deltas, world clock, visible rectangle
+  +------------------------------------------------------------------+
+  | Layer 1  world cavity                                            |
+  |   entities --(reversible integer step)--> exact additive         |
+  |   accumulators per fine cell and per plate texel (abelian group) |
+  +--------------------------------+---------------------------------+
+                                   | sparse N2 deltas, Hilbert keys
+  +--------------------------------v---------------------------------+
+  | Layer 2  associative observation field (display-bounded)         |
+  |   LiquidLightCell32 x (columns x 8 slabs), levels 0..Lu          |
+  |   LiquidLightPlate16 caustic plate in light space                |
+  +--------------------------------+---------------------------------+
+                                   | wake where read bits changed
+  +--------------------------------v---------------------------------+
+  | Layer 3  display observer lattice, 1:1 device pixels             |
+  |   LiquidLightObserver16 x (W x H), N3a in {0, 1, 2, 3}           |
+  |   one query reads at most K = 12 Layer-2 records                 |
+  +--------------------------------+---------------------------------+
+                                   | at most one present per
+                                   v display opportunity
+                             display memory
+]]></artwork>
+      <t>Each layer keeps the softspace invariants of <xref target="SOFTSPACE-04"/> that apply to it. Layer 1 is a history-free interior bijection: the inverse step is computed from present state alone, which is logical reversibility in the sense of <xref target="BENNETT1973"/>. Layers 2 and 3 change only through sparse N2 XOR tuples over 16-byte carriers. All three hold records in Pass H normal-shell carriers with algebraic parity and a single-XOR vacuum involution.</t>
+    </section>
+    <section anchor="separation">
+      <name>Separating World Entities, Resident Slabs, Observer Work, and Physical Throughput</name>
+      <t>Accounting stays exact when four quantities occupy separate ledger columns. An implementation MUST report them separately and MUST NOT sum one column into another.</t>
+      <ol>
+        <li>Logical world entities. The count of entities in Layer 1, the count that moved in a step, and the count of accumulator updates they caused. World-step work grows with the number of moving entities. liquidlight makes no claim that world-step work is independent of the entity count.</li>
+        <li>Resident slab bytes. The bytes of each resident slab: observers, cells, plate, accumulators, entities, the N2 ring, XOR blocks, and working maps. Layer 2 and Layer 3 bytes depend on the display. Layer 1 bytes depend on the entity count, and high-entropy entity state obeys Shannon source-coding conservation: n independent entities occupy n entity records.</li>
+        <li>Active observer work. The count of observers per N3a state, the count woken, the Layer-2 records read, the largest step count of any query, and the observer records read while resolving wake footprints. liquidlight states a bound that is independent of the entity count for this column only, and the bound is K = 12 steps per query.</li>
+        <li>Wall-clock and GPU timings. Measured durations on named hardware, with the timed region stated. Timings are evidence about one machine under one load. They are reported beside the operation counts of column 3 and never replace them.</li>
+      </ol>
+      <t>Consolidation is lossy and the loss has its own measurement. A cell that holds several entities stores their mean optical effect, so a pixel inside it reads a prefiltered value. Section <xref target="measured"/> reports the deviation of that value from a per-entity reference. Wall-plug power was not metered for this revision and no power figure appears in this document.</t>
+      <t>The bound of column 3 is structural. It follows from the query of <xref target="query"/>, which reads 8 fine cells, at most 1 coarse cell, and at most 3 plate texels, and it holds for any entity count because the entity count never enters the query.</t>
+    </section>
+    <section anchor="layouts">
+      <name>Binary Layouts</name>
+      <section anchor="carrier">
+        <name>Carrier Shell, Vacuum, and Algebraic Parity</name>
+        <t>Every record is an array of lanes. Every lane is 0x3F800000 | m, where m is a 23-bit mantissa field, so every lane is an IEEE-754 binary32 value in the normal shell [1.0, 2.0). A lane whose top 9 bits differ from 0x3F800000 is altered.</t>
+        <t>The last lane of a record carries a 17-bit algebraic parity in mantissa bits [22:6]. The parity is CRC-17 with generator</t>
+        <artwork type="ascii-art"><![CDATA[
+    g(x) = x^17 + x^16 + x^14 + x^13 + x^11 + x^6 + x^4 + x^3 + x + 1   (0x1685B)
+]]></artwork>
+        <t>zero initial value and zero final XOR, computed over the data bits of the record: every mantissa bit of every lane below the parity field, most significant data bit first, where data bit k of an n-lane record is bit (k mod 23) of lane floor(k / 23). A 4-lane record has 75 data bits and a 92-bit codeword. An 8-lane record has 167 data bits and a 184-bit codeword. The generator is the 17-bit generator of <xref target="ISO11898"/>.</t>
+        <t>The code is linear and g has constant term 1, so every single-bit flip of a mantissa bit leaves a nonzero syndrome, and every flip of a shell bit fails the shell test. Every single-bit alteration of a record is therefore detected (proved). The multiplicative order of x modulo g is 255, which exceeds both codeword lengths, so every double-bit flip inside the mantissa field is detected (proved). Exhaustive enumeration found zero undetected error patterns of weight 2, 3, 4, and 5 in the 92-bit codeword and of weight 2, 3, and 4 in the 184-bit codeword (measured; weight 5 at 184 bits was not enumerated).</t>
+        <t>The vacuum record has every lane equal to 0x3F800000, which is {1.0, 1.0, 1.0, 1.0} for a 16-byte record. It is a codeword. For any record p, the delta d = p XOR vacuum satisfies p XOR d = vacuum and vacuum XOR d = p: one XOR maps a record to vacuum and back. An untouched lattice is all vacuum, and a full unwind to the first anchor restores vacuum everywhere.</t>
+        <t>The parity is unkeyed and is not position-bound. Position binding and keyed integrity come from the IMP-9 tags of <xref target="seal"/>.</t>
+      </section>
+      <section anchor="observer16">
+        <name>LiquidLightObserver16</name>
+        <t>One per device pixel, 16 bytes, 4 lanes. The 73-bit payload P occupies the mantissa bits below the N3a field.</t>
+        <artwork type="ascii-art"><![CDATA[
+  lane 0   m[22:0] = P[22:0]
+  lane 1   m[22:0] = P[45:23]
+  lane 2   m[22:0] = P[68:46]
+  lane 3   m[3:0]  = P[72:69]   m[5:4] = N3a   m[22:6] = CRC-17
+
+   one lane, bit 31 at the left; the shell is bits 31..23
+
+   3                   2                   1
+   1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0
+  +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+  |0 0 1 1 1 1 1 1 1|        mantissa field m (23 bits)           |
+  +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+]]></artwork>
+        <table anchor="tab-observer">
+          <name>LiquidLightObserver16 payload</name>
+          <thead>
+            <tr>
+              <th>Payload bits</th>
+              <th>Field</th>
+              <th>Class</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>[9:0]</td>
+              <td>radiance R, 10-bit display-referred linear</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[19:10]</td>
+              <td>radiance G</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[29:20]</td>
+              <td>radiance B</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[41:30]</td>
+              <td>dependency cell: level-4 Skilling Hilbert key</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[42]</td>
+              <td>dependency cell valid</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[50:43]</td>
+              <td>caustic sector mask</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[62:51]</td>
+              <td>floor sensitivity k, 4 bits per channel</td>
+              <td>audited</td>
+            </tr>
+            <tr>
+              <td>[66:63]</td>
+              <td>optical entropy</td>
+              <td>path-dependent</td>
+            </tr>
+            <tr>
+              <td>[69:67]</td>
+              <td>age: PHASE_TRACK frames since the last exact query</td>
+              <td>path-dependent</td>
+            </tr>
+            <tr>
+              <td>[72:70]</td>
+              <td>epoch tag: 1 + (frame epoch mod 7) at the last touch</td>
+              <td>path-dependent</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The N3a field takes the values 0 SLEEP, 1 PHASE_TRACK, 2 DELTA_OBSERVE, 3 DISCONTINUITY (<xref target="n3a"/>). It adds zero bytes to the record.</t>
+        <t>The 63 audited bits are a pure function of the current Layer-2 state and the pixel address (<xref target="audit"/>). The path-dependent bits and the N3a field depend on the order of events and are excluded from the isolation audit.</t>
+        <t>The epoch tag of an observed record is in the range 1 to 7. The vacuum record is the only record with epoch tag 0, so it means exactly one thing: this observer has not been observed. An observer that observed radiance 0 with no dependency, went back to SLEEP, and has every other field at zero still differs from the vacuum record in its epoch tag. An implementation MUST NOT write the vacuum record for an observed pixel.</t>
+        <t>The dependency cell and the caustic sector mask are the compact dependency footprint of the observer. The dependency cell names the one coarse cell the query read outside the observer's own column. The sector mask names the plate sectors the query read through refraction. Dependencies inside the observer's own column and its direct plate texel are determined by the address and are not stored.</t>
+      </section>
+      <section anchor="cell32">
+        <name>LiquidLightCell32</name>
+        <t>One Layer-2 transport operator, 32 bytes, 8 lanes (two paired 16-byte particles). Fields are aligned to lanes so a query extracts each field with one shift and one mask.</t>
+        <table anchor="tab-cell">
+          <name>LiquidLightCell32 lane layout</name>
+          <thead>
+            <tr>
+              <th>Lane</th>
+              <th>Mantissa bits</th>
+              <th>Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>[7:0]</td>
+              <td>alpha: mean coverage of the cell footprint, 0..255</td>
+            </tr>
+            <tr>
+              <td>0</td>
+              <td>[15:8]</td>
+              <td>tau_r: optical depth toward the observer, Q3.5 log2 units, 255 opaque</td>
+            </tr>
+            <tr>
+              <td>0</td>
+              <td>[22:16]</td>
+              <td>amp: coverage inside the conic, 0..127</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>[7:0]</td>
+              <td>tau_g</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>[15:8]</td>
+              <td>tau_b</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>[22:16]</td>
+              <td>var: microfacet variance, 0 flat facet, 127 isotropic</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[7:0]</td>
+              <td>eta: refractive deflection gain</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[15:8]</td>
+              <td>sigma: scattering weight</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[19:16]</td>
+              <td>lens: radial deflection shift of a resolved droplet (0 none)</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[22:20]</td>
+              <td>count class: 0, 1, 2-3, 4-15, 16-255, 256-4095, 4096-65535, more</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[7:0], [15:8]</td>
+              <td>nu, nv: mean surface normal, lateral components, int8</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[20:16]</td>
+              <td>Le_r: emission, 5 bits</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[22:21]</td>
+              <td>epoch[1:0]</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>[7:0], [15:8]</td>
+              <td>conic a, b (int8)</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>[20:16]</td>
+              <td>Le_g</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>[22:21]</td>
+              <td>epoch[3:2]</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>[7:0], [15:8]</td>
+              <td>conic c, d (int8)</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>[20:16]</td>
+              <td>Le_b</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>[22:21]</td>
+              <td>epoch[5:4]</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>[7:0], [15:8]</td>
+              <td>conic e, f (int8)</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>[22:16]</td>
+              <td>epoch[12:6]</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>[3:0]</td>
+              <td>reserved, zero</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>[5:4]</td>
+              <td>closure regime</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>[22:6]</td>
+              <td>CRC-17</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The closure regime occupies the same two-bit position as the N3a field of an observer: 0 VACUUM (no matter, skipped), 1 SOFT (consolidated moments), 2 CONIC (one resolved entity), 3 SOLID (consolidated and fully covered). The viewer-facing normal component is not stored; a query derives it from nu and nv through a table.</t>
+        <t>The operator covers the terms a low-order transport needs: directional transmittance (tau toward the observer; the light direction is carried by the caustic plate), a reflection lobe (interface reflectance from the normal, lobe width from var), a refraction lobe (eta, lens), a scattering lobe (sigma), surface-normal moments (nu, nv, var), emission (Le), and a monotonic epoch. The epoch is the frame epoch mod 8192 of the last content change. It moves only when content moves, so a cell whose recomputed content equals its stored content keeps every bit, and its readers stay asleep.</t>
+      </section>
+      <section anchor="plate16">
+        <name>LiquidLightPlate16</name>
+        <t>One caustic-plate texel, 16 bytes, the carrier codec of <xref target="observer16"/>.</t>
+        <table anchor="tab-plate">
+          <name>LiquidLightPlate16 lane layout</name>
+          <thead>
+            <tr>
+              <th>Lane</th>
+              <th>Mantissa bits</th>
+              <th>Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>[11:0]</td>
+              <td>E_r XOR E0_r: irradiance, Q4.8</td>
+            </tr>
+            <tr>
+              <td>0</td>
+              <td>[19:12]</td>
+              <td>dE_r: change in the texel's last epoch, int8</td>
+            </tr>
+            <tr>
+              <td>0</td>
+              <td>[22:20]</td>
+              <td>epoch[2:0]</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>[11:0], [19:12], [22:20]</td>
+              <td>E_g XOR E0_g, dE_g, epoch[5:3]</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[11:0], [19:12], [22:20]</td>
+              <td>E_b XOR E0_b, dE_b, epoch[8:6]</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[3:0]</td>
+              <td>epoch[12:9]</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[5:4]</td>
+              <td>delta class: 0 STATIC, 1 SMOOTH, 2 SHOCK</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[22:6]</td>
+              <td>CRC-17</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Irradiance is stored XOR the base irradiance E0 of the reference surface, so a vacuum texel reads as base irradiance. The delta class is SMOOTH when every channel changed by at most 8 quanta in the texel's last epoch and SHOCK otherwise.</t>
+      </section>
+      <section anchor="frameheader">
+        <name>LiquidLightFrameHeader</name>
+        <t>One per display opportunity, 128 bytes.</t>
+        <table anchor="tab-header">
+          <name>LiquidLightFrameHeader</name>
+          <thead>
+            <tr>
+              <th>Offset</th>
+              <th>Bytes</th>
+              <th>Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>4</td>
+              <td>magic "LLF0" = 0x30464C4C</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>2</td>
+              <td>version = 0</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>2</td>
+              <td>header_bytes = 128</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>4</td>
+              <td>width in device pixels</td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <td>4</td>
+              <td>height in device pixels</td>
+            </tr>
+            <tr>
+              <td>16</td>
+              <td>1</td>
+              <td>cell_shift</td>
+            </tr>
+            <tr>
+              <td>17</td>
+              <td>1</td>
+              <td>lattice_bits Lu</td>
+            </tr>
+            <tr>
+              <td>18</td>
+              <td>1</td>
+              <td>slab_bits = 3</td>
+            </tr>
+            <tr>
+              <td>19</td>
+              <td>1</td>
+              <td>plate_bits Lp</td>
+            </tr>
+            <tr>
+              <td>20</td>
+              <td>1</td>
+              <td>step_budget K = 12</td>
+            </tr>
+            <tr>
+              <td>21</td>
+              <td>1</td>
+              <td>flags: 0x01 STEP_EXACT, 0x02 ANCHOR, 0x04 REWOUND</td>
+            </tr>
+            <tr>
+              <td>22</td>
+              <td>2</td>
+              <td>max_steps: largest step count of any query in the frame</td>
+            </tr>
+            <tr>
+              <td>24</td>
+              <td>8</td>
+              <td>frame_epoch: signed reversible display clock</td>
+            </tr>
+            <tr>
+              <td>32</td>
+              <td>8</td>
+              <td>world_tick</td>
+            </tr>
+            <tr>
+              <td>40</td>
+              <td>16</td>
+              <td>n3a_count[4]: observers per N3a state after the frame</td>
+            </tr>
+            <tr>
+              <td>56</td>
+              <td>4</td>
+              <td>woken: observers touched by a query or a track advance</td>
+            </tr>
+            <tr>
+              <td>60</td>
+              <td>4</td>
+              <td>patch_observers: N2 tuples recorded for observers</td>
+            </tr>
+            <tr>
+              <td>64</td>
+              <td>4</td>
+              <td>patch_cells</td>
+            </tr>
+            <tr>
+              <td>68</td>
+              <td>4</td>
+              <td>patch_plate</td>
+            </tr>
+            <tr>
+              <td>72</td>
+              <td>16</td>
+              <td>sum_obs: additive seal sum of the observer lattice</td>
+            </tr>
+            <tr>
+              <td>88</td>
+              <td>16</td>
+              <td>sum_cell</td>
+            </tr>
+            <tr>
+              <td>104</td>
+              <td>16</td>
+              <td>sum_plate</td>
+            </tr>
+            <tr>
+              <td>120</td>
+              <td>8</td>
+              <td>chain: SipHash chain over all prior frame headers</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The chain field of frame e is the low 64 bits of SipHash-2-4-128, under the public key "liquidlight.chn0", of the 128 header bytes of frame e taken with bytes [120, 128) still holding the chain value of frame e - 1. Two cores that execute the same schedule produce equal chain values if and only if every header field, including the three seal sums, is equal at every frame.</t>
+      </section>
+      <section anchor="envelope">
+        <name>IMP-9 Envelope</name>
+        <t>The 224-byte envelope is a 64-byte header of four carriers followed by a 160-byte frame. The layout is that of the softspace IMP-9 envelope of <xref target="SOFTSPACE-04"/>.</t>
+        <table anchor="tab-envelope">
+          <name>224-byte envelope</name>
+          <thead>
+            <tr>
+              <th>Offset</th>
+              <th>Bytes</th>
+              <th>Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>16</td>
+              <td>carrier 0: sealed bytes (64 bits)</td>
+            </tr>
+            <tr>
+              <td>16</td>
+              <td>16</td>
+              <td>carrier 1: frame epoch (64 bits, two's complement)</td>
+            </tr>
+            <tr>
+              <td>32</td>
+              <td>16</td>
+              <td>carrier 2: low 64 bits of the 128-bit header tag</td>
+            </tr>
+            <tr>
+              <td>48</td>
+              <td>16</td>
+              <td>carrier 3: high 64 bits of the header tag</td>
+            </tr>
+            <tr>
+              <td>64</td>
+              <td>4</td>
+              <td>magic "HWMO" = 0x4F4D5748</td>
+            </tr>
+            <tr>
+              <td>68</td>
+              <td>4</td>
+              <td>SL(2, F_65521) step state: q, p (16 bits each)</td>
+            </tr>
+            <tr>
+              <td>72</td>
+              <td>8</td>
+              <td>frame epoch</td>
+            </tr>
+            <tr>
+              <td>80</td>
+              <td>32</td>
+              <td>dk_chain</td>
+            </tr>
+            <tr>
+              <td>112</td>
+              <td>32</td>
+              <td>prev_hash</td>
+            </tr>
+            <tr>
+              <td>144</td>
+              <td>32</td>
+              <td>world_root</td>
+            </tr>
+            <tr>
+              <td>176</td>
+              <td>32</td>
+              <td>payload_merkle16</td>
+            </tr>
+            <tr>
+              <td>208</td>
+              <td>16</td>
+              <td>siphash128 over envelope bytes [64, 208)</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Header carriers use the codec of <xref target="carrier"/> with the two-bit field set to 2 and payload bits [72:64] holding the domain bytes 0x4C, 0x4C, 0x51, 0x30. <xref target="seal"/> defines every field.</t>
+      </section>
+    </section>
+    <section anchor="layer1">
+      <name>Layer 1: World Cavity</name>
+      <t>Layer 1 holds entities and the exact accumulators they deposit into. Its internal record layouts are not wire formats. This section fixes the behavior a conforming Layer 1 MUST have, because Layers 2 and 3 depend on it.</t>
+      <section anchor="world-step">
+        <name>Reversible Integer Step</name>
+        <t>An entity has a position and a velocity in Q8 device pixels (X right, Y up, Z away from the observer), a dormant register, two orientation phases on the integer phase lattice Z_M with M = 1,474,560,000 <xref target="SOFTSPACE-04"/>, a tumble rate, a radius in Q4 device pixels, a kind, a material, and a state (bonded, ballistic, landed).</t>
+        <t>One tick of a ballistic entity is</t>
+        <artwork type="ascii-art"><![CDATA[
+    v_y <- v_y - g;   position <- position + v;   tilt <- (tilt + omega) mod M
+]]></artwork>
+        <t>followed by the landing test. When the new height is below the rest height h of the entity, the step sets pen = h - y, y = h, moves the velocity into the dormant register, stores (0, pen, 0) in the velocity register, marks the entity landed, and records the tick. The step erases no value, because the impact velocity and the penetration depth stay in the record. The inverse tick restores them exactly and then applies</t>
+        <artwork type="ascii-art"><![CDATA[
+    tilt <- (tilt - omega) mod M;   position <- position - v;   v_y <- v_y + g
+]]></artwork>
+        <t>Every operation is integer addition modulo a fixed modulus, so the step is a bijection on entity state and its inverse needs zero bytes of history. A bonded ripple entity moves on the phase lattice: its height is base + A (sin(phi + theta) - sin(theta)) with phi advanced by M / 8 per tick, so eight ticks return every ripple entity to its base position bit for bit.</t>
+        <t>Inputs that cross the boundary cut between frames (a ripple toggle, a fracture impulse, a launch, an added entity, a direct cell deposit, a scene build) are boundary events. The core logs each event with its tick. A rewind undoes events in last-in first-out order between inverse ticks, including events that no frame has absorbed yet. The reference core holds 4,096 events since the last anchor. An implementation MUST refuse a boundary event that does not fit in its log before any state changes, so that a full log never weakens the rewind; the next anchor empties the log.</t>
+        <t>A client that owns a reversible world of its own (an external solver that already keeps its history) uses the exchange form of the cell deposit. An exchange changes the accumulators exactly as a deposit does and is not logged, so the number of exchanges is unbounded. The rewind contract moves to the client: before it asks the core to undo a frame or to unfold, it applies the opposite exchange for every exchange it made after the state it returns to. The core then restores Layers 2 and 3 by XOR history, and the verification of <xref target="anchor"/> (project the accumulators, compare with the cells) checks that the client kept its side: an outstanding exchange is reported as a Layer-2 mismatch.</t>
+      </section>
+      <section anchor="projection">
+        <name>Projection onto the Observer Lattice</name>
+        <t>The reference camera is orthographic with pitch theta. With c = cos(theta) and s = sin(theta) in Q14, an entity at (X, Y, Z) has lattice coordinates</t>
+        <artwork type="ascii-art"><![CDATA[
+    u = X;   v = v0 - floor((Y c + Z s) / 2^14);   w = floor((-Y s + Z c) / 2^14)
+]]></artwork>
+        <t>and occupies depth slab clamp(floor((w - w_min) / slab_thickness), 0, 7). A disc of radius r with unit normal n projects to an ellipse with conjugate semi-axes p1 and p2. A point x is inside when</t>
+        <artwork type="ascii-art"><![CDATA[
+    ((x - e) x p2)^2 + (p1 x (x - e))^2 <= (p1 x p2)^2
+]]></artwork>
+        <t>where e is the projected centre and a x b is the 2D cross product. A sphere projects to a circle. An entity whose radius is below 0.75 device pixels is drawn with radius 0.75 and coverage amp = 127 r^2 / 0.75^2, so it always covers at least one pixel centre and its optical mass is preserved.</t>
+        <t>For every fine cell that the footprint overlaps, the core counts the pixel centres inside the footprint with the exact test above and derives the conic of the whole entity in that cell's normalized pixel coordinates</t>
+        <artwork type="ascii-art"><![CDATA[
+    Q(x, y) = a x^2 + b x y + c y^2 + B (d x + e y) + B^2 f,   inside when Q <= 0
+]]></artwork>
+        <t>with x = 2 i - (B - 1) for pixel column i of a B-pixel cell, and coefficients scaled to 8 bits by one common power of two. An entity deposits into exactly one slab per column, so one column never counts an entity twice.</t>
+      </section>
+      <section anchor="accumulators">
+        <name>Exact Additive Accumulators</name>
+        <t>Each fine cell owns 28 accumulators of 32 bits: piece count n, coverage area, two first moments of coverage, three area-weighted normal components, area-weighted material sums (optical depth per channel, eta, sigma, variance, emission per channel), the lens shift, the conic coverage, the six conic coefficients, and four independent-cover moments. Each plate texel owns four: shadow optical depth per channel and focused flux.</t>
+        <t>A deposit adds a contribution to every accumulator and a removal subtracts the same contribution. Addition is modulo 2^32, so the accumulator vector of a cell is an element of the abelian group (Z / 2^32)^28:</t>
+        <ul>
+          <li>deposits compose in any order and any grouping to identical bits (associative and commutative);</li>
+          <li>every deposit has an exact inverse;</li>
+          <li>the contribution of an entity is a pure function of its state, so remove(state) after add(state) restores every accumulator bit.</li>
+        </ul>
+        <t>The step of <xref target="world-step"/> removes an entity's contribution, advances the entity, and adds the new contribution. The inverse step does the same with the inverse advance. Layer 1 as a whole is therefore a history-free bijection (proved from the group axioms; measured in <xref target="measured"/>).</t>
+        <t>The reference core treats an accumulator above 2^30 as outside its validity range and counts the event on the first ledger.</t>
+      </section>
+      <section anchor="independent-cover">
+        <name>Independent-Cover Moments</name>
+        <t>Let piece i cover a fraction f_i of a cell's footprint with transmittance t_i per channel, including its interface loss. If the pieces are placed independently, the expected transmittance of the cell and the expected clear fraction are</t>
+        <artwork type="ascii-art"><![CDATA[
+    T = prod_i (1 - f_i (1 - t_i));      1 - alpha = prod_i (1 - f_i)
+]]></artwork>
+        <t>Both products are sums in the log domain. A deposit adds</t>
+        <artwork type="ascii-art"><![CDATA[
+    lam_c += -log2(1 - f_i (1 - t_i,c));      kap += -log2(1 - f_i)
+]]></artwork>
+        <t>in fixed point with 8,192 units per octave. The two limits are the familiar ones: small pieces give the Poisson cover T = exp(-sum f_i (1 - t_i)), and pieces that each fill the cell give layered transmission T = prod t_i. The interface loss of a facet is its reflectance at its normal. The interface loss of a sphere is the mean over its disc, 22/255, because the grazing term (1 - cos)^5 integrates to 2 B(2, 6) = 1/21 over the disc.</t>
+      </section>
+      <section anchor="plate-deposits">
+        <name>Caustic Plate Deposits</name>
+        <t>The key light is directional. An entity at height Y casts onto the reference surface at the point displaced by Y (k_x, k_z), where k_x and k_z are the horizontal components of the light direction per unit descent. Plate coordinates are the device-pixel coordinates of the surface point, so the direct plate texel of pixel (x, y) is (floor(x 2^Lp / W), floor(y 2^Lp / H)).</t>
+        <t>A deposit adds the entity's shadow optical depth to every texel whose centre lies inside the cast ellipse. A droplet also adds focused flux, nine times its focus gain, to the texels inside the inner third of the cast ellipse: the light it intercepts lands on one ninth of the shadow area. A cast footprint smaller than one texel deposits its area fraction into the texel at its centre.</t>
+      </section>
+    </section>
+    <section anchor="layer2">
+      <name>Layer 2: Associative Observation Field</name>
+      <section anchor="lattice">
+        <name>Lattice and Skilling Hilbert Addressing</name>
+        <t>Let b = 2^cell_shift, U = ceil(W / b), V = ceil(H / b), and Lu = max(4, ceil(log2(max(U, V)))). The field has levels 0 through Lu. Level l has</t>
+        <artwork type="ascii-art"><![CDATA[
+    U_l = ((U - 1) >> (Lu - l)) + 1 columns,   V_l likewise,   S_l = 8 slabs for l >= 3 and 2^l slabs for l < 3
+]]></artwork>
+        <t>The parent of cell (l, u, v, s) is (l - 1, u &gt;&gt; 1, v &gt;&gt; 1, s') with s' = s when l &gt;= 4 and s' = s &gt;&gt; 1 otherwise. Levels 0 through 3 form an octree. From level 3 down to the fine level each cell has four lateral children in its own slab.</t>
+        <t>Every cell is named by a Skilling 3D Hilbert key <xref target="SKILLING2004"/>:</t>
+        <artwork type="ascii-art"><![CDATA[
+    key(l, u, v, s) = H_l(u, v, w_l),   w_l = s << (l - 3) for l >= 3,   w_l = s for l < 3
+]]></artwork>
+        <t>where H_l is the Skilling transform with l bits per axis. For l &gt;= 3 the triple (u, v, w_l) is the corner of the cell nearest the observer in the octree of side 2^l, so the keys of this slab-quantized hierarchy are ordinary Hilbert keys and</t>
+        <artwork type="ascii-art"><![CDATA[
+    key(parent) = key(child) >> 3
+]]></artwork>
+        <t>holds at every level (proved from the prefix property of the transform; measured on 44,000 coordinates). The cell identifier is (l &lt;&lt; 40) | key. An implementation MAY store cells in any order. The seal (<xref target="seal"/>), N2 tuples, and dependency footprints MUST name cells by identifier. The dependency cell of an observer is the 12-bit key of a level-4 cell.</t>
+      </section>
+      <section anchor="algebra">
+        <name>Associative Optical Transport Algebra</name>
+        <t>Three maps define the field.</t>
+        <ol>
+          <li>The accumulator group A = (Z / 2^32)^28 of <xref target="accumulators"/> with componentwise addition. This is where composition over disjoint and overlapping matter is exactly associative, commutative, and invertible.</li>
+          <li>
+            <t>The projection pi from A to LiquidLightCell32. It is a fixed integer function:</t>
+            <ul>
+              <li>n &lt;= 0 or zero area gives VACUUM, the all-vacuum record.</li>
+              <li>n = 1 gives CONIC: the conic coefficients, amp, the lens shift, the material, and the normal of the single piece. The edge of the entity is exact at pixel precision.</li>
+              <li>n &gt;= 2 gives SOFT, or SOLID when coverage is complete: alpha = round(255 (1 - 2^-kap)), mean transmittance T_c = 2^-lam_c, and tau_c chosen so that (1 - alpha) + alpha 2^(-tau_c / 32) equals T_c. The coverage gradient comes from the first moments and reproduces a sloped edge inside the cell. The normal is the area-weighted mean, and var adds the spread 1 - |sum a n|^2 / (sum a)^2 of the normals to the mean intrinsic variance <xref target="TOKSVIG2005"/>.</li>
+            </ul>
+          </li>
+          <li>The fold phi from the children of a cell to the cell. Mean transmittance is linear under lateral union, so the parent keeps the arithmetic mean of the mean transmittance of its four lateral positions, where two slabs at one lateral position compose by product. Coverage folds the same way. Material, normal, variance, and emission are coverage-weighted means, and the coverage gradient is the difference of the left and right (top and bottom) halves.</li>
+        </ol>
+        <t>The stored hierarchy is canonical: every stored cell at the fine level equals pi of its accumulators, and every stored cell above it equals phi of its stored children. A change propagates upward only while it changes bits. When the recomputed content of a parent equals its stored content, the parent keeps its epoch and every bit, propagation stops, and no reader of that parent wakes.</t>
+        <t>Along the observer ray, transport composes front to back by the over operator <xref target="PORTERDUFF1984"/>: radiance adds the product of accumulated transmittance and the cell's response, and transmittance multiplies. The operator is associative in exact arithmetic. The query evaluates it in one canonical order, slab 0 to slab 7, so its fixed-point result is unique.</t>
+        <t>The two regimes answer the two cases of matter. A shard that spans many pixels sits alone in the cells it crosses, each cell is CONIC, and its refractive boundary is sharp. Droplets below a pixel share cells, the cells are SOFT, and their transmittance, deflection, and normal variance are integrated inside the operator.</t>
+      </section>
+      <section anchor="plate-projection">
+        <name>Caustic Plate Projection</name>
+        <t>A texel with shadow accumulators tl_c and flux accumulator F has irradiance</t>
+        <artwork type="ascii-art"><![CDATA[
+    E_c = min(4095, floor(E0_c X(floor(tl_c / 256)) / 2^16) + floor(E0_c F / 2^12))
+]]></artwork>
+        <t>where X(i) = round(65535 2^(-i/32)) for 0 &lt; i &lt; 255, X(0) = 65536, and X(255) = 0. A texel whose three E values equal its stored values keeps every bit. Otherwise the texel stores the new values, the per-channel change clamped to int8, the frame epoch, and its delta class.</t>
+      </section>
+    </section>
+    <section anchor="layer3">
+      <name>Layer 3: Display Observer Lattice</name>
+      <section anchor="query">
+        <name>Bounded K-Step Query</name>
+        <t>The query of pixel (x, y) is a pure integer function of the pixel address, the frame constants, the fine cells of the pixel's own column, one level-4 cell, and at most three plate texels. It returns the 63 audited bits of <xref target="observer16"/>. An implementation MUST produce the bits that the reference text native/liquidlight_query.h produces; <xref target="reference-query"/> summarizes it.</t>
+        <t>For slab s = 0 to 7 the query reads the fine cell of its column (one step each) and skips it when the regime is VACUUM or the coverage at this pixel is zero. Coverage is 255 for SOLID, the sign test of the conic times amp for CONIC, and alpha plus the gradient term for SOFT. For a covered cell the query:</t>
+        <ul>
+          <li>derives the local normal (the mean normal, plus the conic gradient shifted by lens for a resolved droplet) and the viewer-facing component from a table;</li>
+          <li>adds the surface response times accumulated transmittance times coverage to the radiance: interface reflectance (a Schlick term <xref target="SCHLICK1994"/>) times environment radiance plus the key-light lobe whose width follows var, a scattering term weighted by sigma, and emission;</li>
+          <li>multiplies the transmittance by (1 - coverage) + coverage 2^(-tau / 32), with the interface loss applied at the pixel for CONIC cells and carried inside tau for consolidated cells;</li>
+          <li>accumulates the refractive deflection coverage eta (nu, nv) / 2^13 in Q4 device pixels.</li>
+        </ul>
+        <t>The loop ends early when the transmittance of all three channels is zero.</t>
+        <t>When any covered cell had a nonzero sigma, the query reads the level-4 ancestor of the first such cell (one step) and adds its consolidated scattering and emission, weighted by the transmittance and coverage at that cell. That cell is the observer's dependency cell.</t>
+        <t>When transmittance remains, the query reads the caustic plate. With zero deflection it reads the direct texel once. With nonzero deflection, clamped to the frame bound, it reads one texel per channel at the pixel displaced by the deflection times the channel's dispersion gain (three steps), and sets the sector bit of each texel read in the caustic sector mask. The radiance adds transmittance times surface albedo times irradiance, and the 4-bit floor sensitivity per channel is ceil(15 k / 65535) for k = transmittance times albedo.</t>
+        <t>The step count is at most 8 + 1 + 3 = 12 for every pixel and every field state.</t>
+      </section>
+      <section anchor="n3a">
+        <name>N3a Four-State Wake Transitions</name>
+        <table anchor="tab-n3a">
+          <name>N3a states</name>
+          <thead>
+            <tr>
+              <th>Value</th>
+              <th>State</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>SLEEP</td>
+              <td>Every record the observer reads is unchanged since its last exact query. Zero reads, zero writes.</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>PHASE_TRACK</td>
+              <td>Only the direct plate texel changed, smoothly. The observer advances its radiance in registers and reads one texel.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>DELTA_OBSERVE</td>
+              <td>A dependency changed. The observer ran one bounded K-step query.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>DISCONTINUITY</td>
+              <td>The query crossed a resolved edge or a refraction, the radiance stepped by 96 quanta or more, or the observer had never been observed. History is reset.</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>In each frame an observer has a set of wake causes: CELL (a cell of its column changed inside its support), DEP (its dependency cell changed), PSMOOTH (its direct plate texel changed with class SMOOTH), PSHOCK (a plate texel it reads changed with class SHOCK, or changed at all for a texel read through refraction), STALE (never observed, or revealed by the visible rectangle), SETTLE (it leaves PHASE_TRACK).</t>
+        <artwork type="ascii-art"><![CDATA[
+                       cause set = {PSMOOTH}, mask = 0, age < 3,
+                       all channels below 1023
+            +-----------------------------------------------+
+            |                                               v
+       +---------+                                 +----------------+
+  +--->| 0 SLEEP |                                 | 1 PHASE_TRACK  |--+
+  |    +---------+                                 +----------------+  |
+  |      |    ^                                       |    ^   same    |
+  |      |    | no cause                 no cause:    |    +-----------+
+  |      |    +--------------+           SETTLE       |     condition
+  |      | any other         |           (exact       |
+  |      | cause set         |            query)      | any other
+  |      v                   |                        v cause set
+  |    +----------------------------------------------------+
+  |    | exact query: 2 DELTA_OBSERVE or 3 DISCONTINUITY    |<--+ any
+  |    +----------------------------------------------------+---+ cause
+  |                          | no cause
+  +--------------------------+
+]]></artwork>
+        <t>The transition rules are:</t>
+        <ol>
+          <li>An observer with an empty cause set and state DELTA_OBSERVE or DISCONTINUITY becomes SLEEP. An observer with an empty cause set and state SLEEP is not touched.</li>
+          <li>An observer with an empty cause set and state PHASE_TRACK receives the cause SETTLE and runs one exact query. It becomes SLEEP in the following frame. A tracked value is therefore never left in a sleeping observer.</li>
+          <li>An observer whose cause set is exactly {PSMOOTH}, whose sector mask is zero, whose age is below 3, and whose three radiance channels are below 1023 becomes PHASE_TRACK. For each channel it adds sign(dE) floor((4 k |dE| + 7) / 15) to its radiance, where dE is the change field of its direct texel and k its floor sensitivity, clamps to [0, 1023], and increments age. It reads one record.</li>
+          <li>Every other woken observer runs the exact query. Its state is DISCONTINUITY when the query crossed a CONIC cell, read the plate through refraction, changed any channel by 96 or more, or found the observer in vacuum. Otherwise it is DELTA_OBSERVE. Age returns to zero and entropy records the bit length of the largest channel change.</li>
+        </ol>
+        <t>The radiance of a PHASE_TRACK observer differs from the exact query by a bounded residual. Radiance is linear in irradiance with coefficient k / 2^14 per quantum, the stored k is within 1/15 of the true coefficient, a SMOOTH change is at most 8 quanta per channel, and an exact query runs at age 3 at the latest. The stated residual bound is 16 radiance quanta of 1023. An implementation MUST demote an observer to the exact query whenever rule 3 does not hold.</t>
+      </section>
+      <section anchor="wake">
+        <name>Wake Resolution and Reverse-Projected Caustic Footprints</name>
+        <t>Wake resolution maps changed Layer-2 records to the observers that read them. It runs once per frame after projection and fold, and it never visits an observer outside a changed footprint.</t>
+        <t>Primary. When a fine cell changes, the observers of its b x b block whose coverage is nonzero in the old record or in the new record receive CELL. An observer with zero coverage in both does not read any other field of that cell, so it is not woken. A moving shard wakes the pixels of its old and new footprints and no others.</t>
+        <t>Dependency. When a level-4 cell changes, its key enters the frame's changed-key set, and the occupied columns of its block are flagged. An observer in a flagged column receives DEP when its dependency cell is valid and its stored key is in the set.</t>
+        <t>Caustic, direct. When a plate texel changes, the device pixels whose direct texel it is form a rectangle that is computed by inverting the pixel-to-texel map. That rectangle is the reverse projection of the texel. Observers in the rectangle receive PSMOOTH or PSHOCK by the texel's class. An observer drops the cause when its sector mask is nonzero (it reads displaced texels, not the direct one) or its floor sensitivity is zero (no light from the surface reaches it).</t>
+        <t>Caustic, refracted. Deflection is bounded by the frame constant defl_max, so an observer's displaced taps land within a fixed reach of its own position. For each changed plate tile of 16 x 16 texels, refractive columns inside the tile's device rectangle dilated by that reach are flagged, and the sector of the changed texel enters the frame's dirty-sector mask. An observer in a flagged column receives PSHOCK when its sector mask intersects the dirty-sector mask.</t>
+        <t>The first three rules are exact: an observer is woken if and only if a record it reads changed. The fourth is conservative within one sector. All four rules are sound, which means that no observer whose query result would change is left asleep. The isolation audit checks soundness on every audited frame, and the fraction of exact queries whose audited bits changed measures tightness.</t>
+      </section>
+      <section anchor="audit">
+        <name>Audited Fields and the Isolation Audit</name>
+        <t>After any frame, for every observer outside a held region:</t>
+        <ul>
+          <li>state SLEEP, DELTA_OBSERVE, or DISCONTINUITY: the 63 audited bits equal the query of the current field, bit for bit;</li>
+          <li>state PHASE_TRACK: the dependency cell, its valid bit, the sector mask, and the floor sensitivity equal the query, and each radiance channel is within the residual bound of <xref target="n3a"/>.</li>
+        </ul>
+        <t>The isolation audit recomputes the query for every pixel and counts the observers that violate these statements (state_mismatch). A conforming implementation has state_mismatch = 0 on every frame. The audit is the statement that incremental observation equals full recomputation, and it is falsifiable: suppressing the wake of one frame makes the count nonzero (<xref target="measured"/>).</t>
+      </section>
+    </section>
+    <section anchor="presentation">
+      <name>Display-Cadence Presentation Contract</name>
+      <t>A liquidlight driver is the single owner of presentation for one display surface. It MUST satisfy the following.</t>
+      <ol>
+        <li>One address per device pixel. The surface is W x H device pixels and the lattice is W x H observers. Display memory pixel (x, y) receives the radiance of observer y * W + x and of no other observer. The driver MUST NOT scale, resample, or blend between the lattice and display memory. On the web the drawing-buffer size MUST equal the lattice size; the driver obtains it from the device-pixel content box <xref target="RESIZE-OBSERVER"/> and checks it against the size the context reports.</li>
+        <li>At most one present per display opportunity. Every write to display memory MUST happen inside the frame callback of a display opportunity (<xref target="HTML"/> requestAnimationFrame on the web). Input handlers, timers, worker replies, network replies, and resize notifications MUST NOT write display memory. They record state and request a frame. The count of writes outside the callback is zero.</li>
+        <li>One frame, one protocol run. Inside the callback the driver runs: world step and field update, wake resolution, observation of the active list, frame end with seal commit, then one write of the frame's dirty rectangle. A frame with zero active observers writes nothing.</li>
+        <li>Demand-driven cadence. When no input is pending and the last frame had zero active observers, the driver stops requesting display opportunities. A static surface costs zero work per refresh and its pixels persist in display memory.</li>
+        <li>Full camera plane, visible addresses. The camera plane is the full edge-to-edge surface, including the area behind translucent or floating browser chrome, so the scene does not move or rescale when chrome appears or collapses. The driver tracks the rectangle of device-pixel addresses that is visible and passes it to the core. Observers outside the rectangle keep their addresses and are held; they are observed when the rectangle next covers them. The reference core holds whole b x b cells.</li>
+        <li>Deferred resize. A change of surface size is applied at the next display opportunity: the driver creates a lattice of the new size and every observer runs one exact query.</li>
+        <li>Persistence. The complete state of a surface is the core's linear memory. A driver MAY store it and restore it later. A restored surface MUST pass the seal audit of <xref target="seal"/> before its first present. The present buffer is a function of the observer lattice alone: pixel a shows the display encoding of the radiance of observer a, and a vacuum observer shows nothing. A driver MUST derive the present buffer of a restored surface from the accepted observers and MUST NOT present stored display bytes.</li>
+      </ol>
+      <t>A host that changes what an observer would read without changing a Layer-2 record (a camera change, a presentation change, an external query backend that published new values) holds the affected observers: it names the whole lattice or a device-pixel rectangle, and each held observer runs one exact query at the next frame. A held observer whose audited bits do not change is not presented.</t>
+      <t>Deployment follows from the contract. On the web, the driver is one ESM module that binds the 0-import wasm core to one canvas. On a native display it binds the same core, or a GPU query backend, to the scanout surface. Under this model the driver presents, each application feeds Layer 1 through an adapter, and application code writes no pixel. The four interactive instruments of the reference ecosystem already route presentation through one host display object with a request, cancel, and read interface, and the aperture reference from Release 86 moved its first draw from load time into the scheduled frame and gave each pixel a permanent address; the contract above states those invariants for any surface.</t>
+    </section>
+    <section anchor="rewind">
+      <name>N2 Involutory Rewind</name>
+      <section anchor="tuples">
+        <name>N2 Tuples and the Frame Record</name>
+        <t>Every mutation of a record is recorded as one N2 XOR tuple:</t>
+        <artwork type="ascii-art"><![CDATA[
+  +----------------------+----------------------------------------+
+  | head (32 bits)       | x = old XOR new                        |
+  | slab[31:30] idx[29:0]| 4 lanes (observer, texel) or 8 (cell)  |
+  +----------------------+----------------------------------------+
+    slab: 0 observer lattice, 1 cell slab, 2 caustic plate
+    idx : pixel address, cell storage index, or texel index
+]]></artwork>
+        <t>XOR on a record is its own inverse, so applying the tuples of a frame to the state after the frame gives the state before it, and applying them again gives the state after it. A record changes at most once per frame: accumulators absorb every deposit of the frame's world ticks and each dirty cell or texel is projected once, which is the coalescing step of boundary-cut fanout reduction <xref target="SOFTSPACE-04"/>.</t>
+        <t>The frame record of one display opportunity holds the tuples of that frame together with the frame header and the envelope that were current before it, the world tick before it, the tick count of the frame, and the event-log mark.</t>
+      </section>
+      <section anchor="ring">
+        <name>Step-Exact Ring and Per-Slot XOR Blocks</name>
+        <t>History has two tiers and a fixed memory ceiling.</t>
+        <t>The ring holds the frame records of the most recent frames in a byte budget chosen at initialization. Undoing the newest ring frame applies its tuples, restores the previous header and envelope, and steps Layer 1 back with the inverse tick of <xref target="world-step"/>. This is step-exact rewind.</t>
+        <t>When the ring is full, the oldest frame record is folded: each of its tuples is XORed into a per-slot XOR block. XOR deltas of one slot compose, (a XOR b) XOR (b XOR c) = a XOR c, so a block holds the delta from the anchor to the state at the fold boundary for every slot it covers. A block covers 4,096 carriers (64 KiB) and is allocated on first touch from a pool managed by a coalescing interval free list. A frame larger than the whole ring folds as it is written. The blocks can never exceed the bytes of the three slabs.</t>
+        <t>Unfolding to the anchor undoes every ring frame in reverse, XORs every block into its slab, returns every block to the pool, restores the anchor's header and envelope, and steps Layer 1 back to the anchor tick. After a full unfold the pool has zero blocks in use and one free interval.</t>
+        <t>The two tiers give two guarantees, stated separately:</t>
+        <ul>
+          <li>step-exact depth: the number of frames currently in the ring; each can be undone alone;</li>
+          <li>full unwind: always available back to the anchor, whatever the number of frames, under the fixed ceiling.</li>
+        </ul>
+        <t>A rewind keeps presentation consistent with the lattice. For each observer it restores, the core rewrites that pixel of the present buffer from the restored record, and it reports the bounding rectangle of the pixels whose bytes changed; the driver writes that rectangle at the next display opportunity under rule 2 of <xref target="presentation"/>. A rewind that returns an observer to the vacuum record holds its column again, so the observer is observed when the visible rectangle next covers it.</t>
+      </section>
+      <section anchor="anchor">
+        <name>Anchor and Exactness</name>
+        <t>An anchor is declared when no observer is awake and no accumulator is pending. It discards history, clears the event log, sets the ANCHOR flag, and reseals. The state at initialization (every record vacuum) is the first anchor.</t>
+        <t>After an unfold to an anchor, every observer, cell, and texel, the frame header, and the envelope equal their values at the anchor bit for bit (restore_abs_err = 0.0), every accumulator and every entity equal their values at the anchor, and replaying the same inputs reproduces the same chain values. Two independent mechanisms meet at that state: Layers 2 and 3 arrive by XOR history, and Layer 1 arrives by inverse dynamics. Projecting the restored accumulators and comparing with the restored cells checks one against the other.</t>
+      </section>
+    </section>
+    <section anchor="seal">
+      <name>IMP-9 Incremental Vault Seal</name>
+      <section anchor="tags">
+        <name>Position-Bound Tags and Additive Sums</name>
+        <t>The core derives five subkeys from a 128-bit seal key with SipHash-2-4-128 <xref target="SIPHASH"/> over an 8-byte label and the 8-byte domain "LLQ00": one per slab, one for the envelope header, one for the envelope frame.</t>
+        <t>Each 16-byte carrier C at position i of a slab contributes the tag</t>
+        <artwork type="ascii-art"><![CDATA[
+    T_i = SipHash-2-4-128(K_slab, LE64(i) || C)
+]]></artwork>
+        <t>The position of an observer is its pixel address. The positions of the two carriers of a cell are 2 id and 2 id + 1 for the cell identifier id of <xref target="lattice"/>, so a cell is bound to its level and Hilbert key. The position of a texel is its index. Each slab keeps the sum of its tags modulo 2^128.</t>
+        <t>When a carrier changes, the core subtracts its old tag and adds its new tag. A frame that changes k carriers moves the sums with 2 k tag evaluations. The domain is bound through the subkeys and the epoch through the envelope, as in the softspace reference substrate, so advancing the epoch does not touch unchanged carriers and the commit is O(changed).</t>
+      </section>
+      <section anchor="envelope-fields">
+        <name>Envelope</name>
+        <t>At the end of each frame the core rebuilds the 224-byte envelope of <xref target="envelope"/>:</t>
+        <ul>
+          <li>the header tag is SipHash-2-4-128 under the header subkey of total sum || sealed bytes || frame epoch || domain, where total sum is the sum of the three slab sums modulo 2^128;</li>
+          <li>the four header carriers hold sealed bytes, frame epoch, and the two halves of the header tag;</li>
+          <li>world_root is SHA-256 <xref target="RFC6234"/> of "liquidlight.world.v0" padded to 24 bytes, the lattice shape, and the three slab sums;</li>
+          <li>payload_merkle16 is the 16-shard Merkle-SHA256 root, in the construction of <xref target="SOFTSPACE-04"/>, over the 64 header bytes followed by the 128 frame-header bytes;</li>
+          <li>prev_hash is SHA-256 of the previous 160-byte frame, and dk_chain is SHA-256 of "DKCH" followed by the previous dk_chain;</li>
+          <li>the step state (q, p) advances by the SL(2, F_65521) matrix [[2, 1], [1, 1]];</li>
+          <li>siphash128 is SipHash-2-4-128 under the frame subkey of envelope bytes [64, 208).</li>
+        </ul>
+        <t>The envelope depends on the three sums and the frame header, never on the lattice size, so its cost is constant. An undo restores the previous envelope from the frame record, bit for bit.</t>
+      </section>
+      <section anchor="verification-levels">
+        <name>Verification Levels</name>
+        <t>A relying party has four checks, from cheapest to strongest.</t>
+        <ol>
+          <li>Record parity. Shell and CRC-17 of one record, O(1). The fail-closed read of an observer returns zero radiance and a zero state when this check fails.</li>
+          <li>Envelope check. Recompute the header carriers, world_root, payload_merkle16, and siphash128 from the running sums and the frame header and compare with the stored envelope, O(1).</li>
+          <li>Seal audit. Recompute the three sums from every carrier and run the envelope check, O(lattice).</li>
+          <li>Isolation audit (<xref target="audit"/>) and Layer-2 check (every stored cell equals pi or phi of its inputs), O(lattice).</li>
+        </ol>
+        <t>Record parity detects every single-bit and double-bit alteration of a record without a key. It does not detect a valid record moved to another address. The seal audit does, because tags are position-bound.</t>
+      </section>
+    </section>
+    <section anchor="wire-format">
+      <name>Wire Format and Verification Procedure</name>
+      <t>The records of <xref target="layouts"/> and the N2 tuples of <xref target="tuples"/> are the wire format between a core and a replica of its three slabs. A frame travels as the tuples of that frame followed by the new 128-byte frame header and the new 224-byte envelope. The receiver holds the seal key, applies the tuples, moves its three sums by the old and new tags of each touched carrier, and accepts the frame only when the envelope check holds against its own sums and the chain field continues its previous chain value. This is serialize-once boundary-cut fanout <xref target="SOFTSPACE-04"/> applied to observers: one frame delta serves every replica of the surface.</t>
+      <t>A state descriptor accompanies receipts and checkpoints. It is deterministic CBOR <xref target="RFC8949"/> in the conventions of <xref target="SOFTSPACE-04"/>, with schema identifier "aquarius.liquidlight.v0". The schema below is written in CDDL <xref target="RFC8610"/>:</t>
+      <sourcecode type="cddl"><![CDATA[
+LiquidLightStateDescriptor = {
+  1 => tstr,                  ; "aquarius.liquidlight.v0"
+  2 => "proved" / "measured" / "simulated", ; provenance_tag
+  3 => uint,                  ; width in device pixels
+  4 => uint,                  ; height in device pixels
+  5 => uint .le 5,            ; cell_shift (3..5)
+  6 => uint .le 12,           ; lattice_bits Lu
+  7 => uint .le 11,           ; plate_bits Lp
+  8 => uint,                  ; step_budget K (12)
+  9 => int,                   ; frame_epoch (signed display clock)
+  10 => uint,                 ; world_tick
+  11 => [4*4 uint],           ; observers per N3a state
+  12 => bstr .size 16,        ; sum_obs (128-bit little-endian)
+  13 => bstr .size 16,        ; sum_cell
+  14 => bstr .size 16,        ; sum_plate
+  15 => bstr .size 8,         ; frame header chain value
+  16 => bstr .size 224,       ; IMP-9 envelope
+  ? 17 => LiquidLightLedgers,
+  ? 18 => LiquidLightAuditReceipt
+}
+
+LiquidLightLedgers = {
+  1 => uint,                  ; ledger 1: logical world entities
+  2 => uint,                  ; ledger 1: entities moving in the last step
+  3 => uint,                  ; ledger 2: resident bytes, observers
+  4 => uint,                  ; ledger 2: resident bytes, cells
+  5 => uint,                  ; ledger 2: resident bytes, caustic plate
+  6 => uint,                  ; ledger 2: resident bytes, accumulators
+  7 => uint,                  ; ledger 2: resident bytes, entities
+  8 => uint,                  ; ledger 2: resident bytes, ring + blocks
+  9 => uint,                  ; ledger 3: observers woken, last frame
+  10 => uint,                 ; ledger 3: Layer-2 records read
+  11 => uint .le 12,          ; ledger 3: largest step count
+  ? 12 => float64,            ; ledger 4: ns per active observer, p50
+  ? 13 => tstr                ; ledger 4: hardware and timed region
+}
+
+LiquidLightAuditReceipt = {
+  1 => uint,                  ; state_mismatch (MUST be 0)
+  2 => uint,                  ; PHASE_TRACK residual violations (0)
+  3 => uint,                  ; layer-2 mismatches (MUST be 0)
+  4 => uint,                  ; parity errors (MUST be 0)
+  5 => bool,                  ; seal audit holds (true)
+  6 => float64,               ; restore_abs_err (0.0 after unfold)
+  7 => uint,                  ; leaked XOR blocks after unfold (0)
+  8 => uint,                  ; free-list fragments after unfold (1)
+  9 => [2*2 uint]             ; single-bit alterations detected, tested
+}
+]]></sourcecode>
+      <t>Before a runtime presents from a received frame, a restored surface, or a checkpoint, the relying party MUST execute the checks below and stop on the first state_mismatch.</t>
+      <ul>
+        <li>Check the shell and CRC-17 of every record it will read.</li>
+        <li>Check the envelope against its running sums and frame header.</li>
+        <li>For a restored surface or a checkpoint, run the seal audit over every carrier.</li>
+        <li>Confirm that the frame epoch and the chain value continue the previous frame, or that the ANCHOR flag is set.</li>
+        <li>Confirm max_steps &lt;= 12 in the frame header.</li>
+        <li>When an audit receipt is present, confirm state_mismatch = 0, zero residual violations, zero Layer-2 mismatches, zero parity errors, zero leaked blocks, and one free-list fragment.</li>
+      </ul>
+      <t>The reference core implements the records, the tuples, the frame record, the envelope, and every check above. It does not contain a CBOR encoder; the receipts of this document are JSON with the same field meanings.</t>
+    </section>
+    <section anchor="measured">
+      <name>Measured Evidence: the Glass-Shatter Proof Benchmark</name>
+      <t>Every number in this section was measured on one machine (provenance tag: measured). The benchmark numbers are those of the certified run and are copied from receipts/LIQUIDLIGHT-M6-RECEIPT.json; the backend documents of that run are stored beside it with their SHA-256 digests. One table adds the flatness numbers of the two earlier, superseded runs. The consolidation study and the driver verification have their own receipts, named in their sections.</t>
+      <t>The host is an Apple M6 (Mac18,5) with 12 logical CPUs and 16 GiB of unified memory on OS version 27.0. The run lasted from 2026-12-19T00:44:24Z to 2026-12-19T01:11:27Z (UTC). Other sessions ran on the host during the whole run and were left running, and the 1-minute load average at the start of the four backend legs was 17.52, 17.42, 21.83, 20.14. The native compiler is Apple LLVM 21.0.0 (clang-2100.5.3.3), the wasm32 runtime is node v26.15.0 (V8 14.6.202.34-node.58), and the GPU path is Metal 4 (MTL4CommandQueue, MTL4CommandBuffer, MTL4ArgumentTable, MTL4Compiler).</t>
+      <section anchor="experiment">
+        <name>Experiment and Criteria</name>
+        <t>The Glass-Shatter experiment is a fixed script. It builds a glass of water from N bonded fragments on the reference surface under one directional light, observes the cold frame, holds 3 still frames, runs 8 frames of a calm ripple, declares the intact anchor, releases every bond with one impulse, and runs 16 shatter frames of 2 world ticks each. It then undoes one frame, unfolds to the intact anchor, verifies, and replays the shatter four more times from the same anchor. Negative controls run last. The entity counts are 100, 1,000, 10,000, 100,000, 1,000,000 on lattices of 1170x2532 and 3840x2160 device pixels; cells are 16 x 16 pixels, the plate is 2^10 x 2^10 texels, the ring holds 64 MiB.</t>
+        <t>The timed region of Stage 2 is one batch of 4,096 active observers: query, observer commit, N2 tuple, and two seal tags. The 16 shatter frames run five times from the same intact anchor (first pass and four replays); each batch of 4,096 active observers keeps the minimum of its five timings; percentiles are over batches. The criteria were fixed in the benchmark source before any run on these lattices:</t>
+        <ul>
+          <li>C1: the largest step count of any query in any frame is at most 12.</li>
+          <li>C2: the full-recompute audit of every audited frame finds 0 state_mismatch observers, 0 Layer 2 mismatches, and 0 PHASE_TRACK residuals above 16 quanta.</li>
+          <li>C3: Stage 2 p50 per active observer: largest over smallest across the five entity counts at most 1.60, and absolute log-log slope against the entity count at most 0.05.</li>
+          <li>C4: Stage 2 p95 largest over smallest at most 2.00 and p99 largest over smallest at most 3.00.</li>
+          <li>C5: the per-entity reference (sum over entities, per pixel) has log-log slope at least 0.80 on the same scenes.</li>
+          <li>C6: the still scene has more than 95% of observers in SLEEP on every still frame.</li>
+          <li>C7: unfold to the intact anchor: 0 bytes differ, restore_abs_err 0, 0 parity errors, 0 leaked blocks, 1 free-list fragment, seal audit true, 128 of 128 single-bit observer changes refused.</li>
+          <li>C8: each of the five negative controls is reported with a count above 0.</li>
+        </ul>
+      </section>
+      <section anchor="stage1">
+        <name>Stage 1: Equilibrium</name>
+        <table anchor="tab-stage1">
+          <name>Stage 1 on cpu-c11-O3</name>
+          <thead>
+            <tr>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>Still sleep ratio</th>
+              <th>Ripple sleep ratio (min)</th>
+              <th>Cold frame ms</th>
+              <th>Cold ns per observer</th>
+              <th>Still frame us</th>
+              <th>PHASE_TRACK advances / max residual</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>1.0000</td>
+              <td>0.9891</td>
+              <td>153.6</td>
+              <td>44.4</td>
+              <td>8</td>
+              <td>30 / 1</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>1.0000</td>
+              <td>0.9857</td>
+              <td>151.0</td>
+              <td>45.4</td>
+              <td>8</td>
+              <td>413 / 2</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>1.0000</td>
+              <td>0.9827</td>
+              <td>189.9</td>
+              <td>62.5</td>
+              <td>9</td>
+              <td>2523 / 3</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>1.0000</td>
+              <td>0.9810</td>
+              <td>177.7</td>
+              <td>49.8</td>
+              <td>10</td>
+              <td>909 / 3</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>1.0000</td>
+              <td>0.9851</td>
+              <td>148.3</td>
+              <td>47.1</td>
+              <td>8</td>
+              <td>29 / 3</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>1.0000</td>
+              <td>0.9900</td>
+              <td>408.1</td>
+              <td>43.0</td>
+              <td>8</td>
+              <td>170 / 2</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>1.0000</td>
+              <td>0.9861</td>
+              <td>432.6</td>
+              <td>45.4</td>
+              <td>9</td>
+              <td>1444 / 3</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>1.0000</td>
+              <td>0.9833</td>
+              <td>548.9</td>
+              <td>58.4</td>
+              <td>10</td>
+              <td>9179 / 4</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>1.0000</td>
+              <td>0.9815</td>
+              <td>890.2</td>
+              <td>86.4</td>
+              <td>8</td>
+              <td>7685 / 4</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>1.0000</td>
+              <td>0.9852</td>
+              <td>740.3</td>
+              <td>76.4</td>
+              <td>13</td>
+              <td>20 / 2</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>On a still frame zero observers wake, zero records are read, and the frame costs the fixed bookkeeping shown in the seventh column. The calm ripple changes the caustic plate inside the glass: the woken observers are those whose plate texels changed, and the lowest sleep ratio of any ripple frame is 0.9810.</t>
+      </section>
+      <section anchor="stage2">
+        <name>Stage 2: Fracture Ramp</name>
+        <table anchor="tab-stage2">
+          <name>Stage 2 latency per active observer, best of five passes</name>
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>p50 ns</th>
+              <th>p95 ns</th>
+              <th>p99 ns</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>63.7</td>
+              <td>76.9</td>
+              <td>95.5</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>72.0</td>
+              <td>104.2</td>
+              <td>143.3</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>87.4</td>
+              <td>128.2</td>
+              <td>155.8</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>91.8</td>
+              <td>108.2</td>
+              <td>116.0</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>93.5</td>
+              <td>107.9</td>
+              <td>114.5</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>59.8</td>
+              <td>76.4</td>
+              <td>94.5</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>64.9</td>
+              <td>82.8</td>
+              <td>93.0</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>75.2</td>
+              <td>95.5</td>
+              <td>104.2</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>87.9</td>
+              <td>107.2</td>
+              <td>122.1</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>95.9</td>
+              <td>113.8</td>
+              <td>125.2</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>90.8</td>
+              <td>131.2</td>
+              <td>154.5</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>97.5</td>
+              <td>130.4</td>
+              <td>152.0</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>99.8</td>
+              <td>123.9</td>
+              <td>141.5</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>112.9</td>
+              <td>135.0</td>
+              <td>155.4</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>115.3</td>
+              <td>140.0</td>
+              <td>161.4</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>74.2</td>
+              <td>91.8</td>
+              <td>111.3</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>80.9</td>
+              <td>99.7</td>
+              <td>109.4</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>92.5</td>
+              <td>114.0</td>
+              <td>122.6</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>102.9</td>
+              <td>122.0</td>
+              <td>127.8</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>112.0</td>
+              <td>128.2</td>
+              <td>133.6</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>66.9</td>
+              <td>71.3</td>
+              <td>152.7</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>68.6</td>
+              <td>76.2</td>
+              <td>109.1</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>69.8</td>
+              <td>77.4</td>
+              <td>154.8</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>70.3</td>
+              <td>76.9</td>
+              <td>113.5</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>71.5</td>
+              <td>97.2</td>
+              <td>134.0</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>64.0</td>
+              <td>69.1</td>
+              <td>93.0</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>68.1</td>
+              <td>71.8</td>
+              <td>78.6</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>70.3</td>
+              <td>74.0</td>
+              <td>87.2</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>74.2</td>
+              <td>98.4</td>
+              <td>109.9</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>71.5</td>
+              <td>83.0</td>
+              <td>109.6</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>439.2</td>
+              <td>505.4</td>
+              <td>599.9</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>512.5</td>
+              <td>610.8</td>
+              <td>656.5</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>433.8</td>
+              <td>505.1</td>
+              <td>576.7</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>482.7</td>
+              <td>569.3</td>
+              <td>604.7</td>
+            </tr>
+          </tbody>
+        </table>
+        <table anchor="tab-criteria">
+          <name>Stage 2 criteria as measured</name>
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Lattice</th>
+              <th>p50 max/min</th>
+              <th>p50 slope</th>
+              <th>p95 max/min</th>
+              <th>p99 max/min</th>
+              <th>Reference slope</th>
+              <th>False among C1 to C8</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>1.467</td>
+              <td>+0.0439</td>
+              <td>1.667</td>
+              <td>1.632</td>
+              <td>1.046</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>1.604</td>
+              <td>+0.0542</td>
+              <td>1.489</td>
+              <td>1.347</td>
+              <td>1.051</td>
+              <td>C3</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>1.269</td>
+              <td>+0.0270</td>
+              <td>1.130</td>
+              <td>1.141</td>
+              <td>0.959</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>1.510</td>
+              <td>+0.0462</td>
+              <td>1.397</td>
+              <td>1.221</td>
+              <td>0.958</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>1.069</td>
+              <td>+0.0069</td>
+              <td>1.363</td>
+              <td>1.419</td>
+              <td>0.998</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>1.160</td>
+              <td>+0.0134</td>
+              <td>1.424</td>
+              <td>1.397</td>
+              <td>0.997</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>1170x2532</td>
+              <td>1.167</td>
+              <td>+0.0335</td>
+              <td>1.209</td>
+              <td>1.094</td>
+              <td>1.104</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>3840x2160</td>
+              <td>1.113</td>
+              <td>+0.0232</td>
+              <td>1.127</td>
+              <td>1.049</td>
+              <td>1.157</td>
+              <td>none</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Criteria that are false in this run: C3 on cpu-c11-O3 at 3840x2160.</t>
+        <table anchor="tab-c3-runs">
+          <name>Criterion C3 across the runs of this workspace: p50 slope, p50 max/min, C3</name>
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Lattice</th>
+              <th>Run 1</th>
+              <th>Run 2</th>
+              <th>Certified run</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>1170x2532</td>
+              <td>+0.0493, 1.522, true</td>
+              <td>+0.0451, 1.462, true</td>
+              <td>+0.0439, 1.467, true</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O3</td>
+              <td>3840x2160</td>
+              <td>+0.0448, 1.500, true</td>
+              <td>+0.0532, 1.583, false</td>
+              <td>+0.0542, 1.604, false</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>1170x2532</td>
+              <td>+0.0436, 1.467, true</td>
+              <td>+0.0280, 1.311, true</td>
+              <td>+0.0270, 1.269, true</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>3840x2160</td>
+              <td>+0.0418, 1.428, true</td>
+              <td>+0.0481, 1.535, true</td>
+              <td>+0.0462, 1.510, true</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>1170x2532</td>
+              <td>+0.0171, 1.177, true</td>
+              <td>+0.0003, 1.059, true</td>
+              <td>+0.0069, 1.069, true</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>3840x2160</td>
+              <td>+0.0018, 1.322, true</td>
+              <td>+0.0060, 1.058, true</td>
+              <td>+0.0134, 1.160, true</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>1170x2532</td>
+              <td>+0.0458, 1.235, true</td>
+              <td>+0.0550, 1.288, false</td>
+              <td>+0.0335, 1.167, true</td>
+            </tr>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>3840x2160</td>
+              <td>+0.0227, 1.110, true</td>
+              <td>+0.0280, 1.137, true</td>
+              <td>+0.0232, 1.113, true</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The certified lattices were measured 3 times. The earlier runs were superseded because the core changed after them; the changes lie outside the timed region. Between runs on this shared host the slope of one cell moves by up to 0.0215. C3 took both values across the runs on: cpu-c11-O3 at 3840x2160; cpu-c11-O0 at 1170x2532. The certified run misses C3 on: cpu-c11-O3 at 3840x2160 (false in 2 of 3 runs, slope 0.0448 to 0.0542). That is a miss of the registered criterion. The thresholds and the statistic were not changed after the first run.</t>
+        <table anchor="tab-stage2-work">
+          <name>Stage 2 observer work and the cost outside the observer on cpu-c11-O3</name>
+          <thead>
+            <tr>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>Active peak</th>
+              <th>Active fraction peak</th>
+              <th>Mean steps</th>
+              <th>Max steps</th>
+              <th>Changed fraction</th>
+              <th>World, fold, wake ms per frame</th>
+              <th>Per-entity reference us per pixel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>313,392</td>
+              <td>0.106</td>
+              <td>10.86</td>
+              <td>12</td>
+              <td>0.889</td>
+              <td>7.1</td>
+              <td>1.0</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>457,489</td>
+              <td>0.154</td>
+              <td>10.98</td>
+              <td>12</td>
+              <td>0.970</td>
+              <td>14.4</td>
+              <td>11.7</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>598,796</td>
+              <td>0.202</td>
+              <td>11.45</td>
+              <td>12</td>
+              <td>0.993</td>
+              <td>27.0</td>
+              <td>113.4</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>737,221</td>
+              <td>0.249</td>
+              <td>11.58</td>
+              <td>12</td>
+              <td>0.975</td>
+              <td>60.7</td>
+              <td>987.4</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>759,650</td>
+              <td>0.256</td>
+              <td>11.42</td>
+              <td>12</td>
+              <td>0.928</td>
+              <td>412.4</td>
+              <td>15394.5</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>1,018,901</td>
+              <td>0.123</td>
+              <td>10.83</td>
+              <td>12</td>
+              <td>0.895</td>
+              <td>16.2</td>
+              <td>1.0</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>1,505,817</td>
+              <td>0.182</td>
+              <td>10.84</td>
+              <td>12</td>
+              <td>0.968</td>
+              <td>30.6</td>
+              <td>8.8</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>1,914,456</td>
+              <td>0.231</td>
+              <td>11.25</td>
+              <td>12</td>
+              <td>0.988</td>
+              <td>58.5</td>
+              <td>93.0</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>2,336,274</td>
+              <td>0.282</td>
+              <td>11.53</td>
+              <td>12</td>
+              <td>0.988</td>
+              <td>124.6</td>
+              <td>1428.8</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>2,716,713</td>
+              <td>0.328</td>
+              <td>11.51</td>
+              <td>12</td>
+              <td>0.945</td>
+              <td>610.7</td>
+              <td>13146.0</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Three statements follow from these tables, and they are separate claims.</t>
+        <ul>
+          <li>Structure. The largest number of records read by any query in any frame of any run is 12. The bound of 12 does not depend on the entity count.</li>
+          <li>Time per active observer. The measured p50 rises by the ratio in <xref target="tab-criteria"/> across four decades of entity count. The per-entity reference on the same scenes has a log-log slope of 0.958 to 1.051 on the five-point ramps.</li>
+          <li>Cost outside the observer. The world step, the fold, and wake resolution scale with the number of moving entities and run on one core inside the frame in the reference core. At 1,000,000 entities they take 412 and 611 ms per frame on the two lattices, which is longer than one display interval at 60 Hz (16.7 ms). That cost belongs to ledgers 1 and 2 of <xref target="separation"/> and is reported in its own column.</li>
+        </ul>
+        <t>Where the rise is, and what is not known. The Metal backend runs the query on the GPU and commits with the same C11 code as the other backends. Its p50 ratio is 1.069 and 1.160, against 1.467 and 1.604 for cpu-c11-O3. The commit, the N2 tuple, and the seal tags are therefore close to flat in the entity count, and most of the rise of the C11 and wasm32 numbers lies in the CPU execution of the query inside a frame. This revision does not identify the mechanism further.</t>
+        <table anchor="tab-pure-query">
+          <name>The query alone in a repeated loop (minimum over batches) at both ends of the ramp, cpu-c11-O3</name>
+          <thead>
+            <tr>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>Resolved-edge pixel ns</th>
+              <th>Consolidated pixel ns</th>
+              <th>Empty pixel ns</th>
+              <th>Mean steps in the frames</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>24.9</td>
+              <td>23.7</td>
+              <td>10.0</td>
+              <td>10.86</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>79.7</td>
+              <td>40.8</td>
+              <td>13.2</td>
+              <td>11.42</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>21.7</td>
+              <td>22.2</td>
+              <td>10.1</td>
+              <td>10.83</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>70.3</td>
+              <td>34.0</td>
+              <td>11.3</td>
+              <td>11.51</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Read against the frame numbers: the consolidated-pixel query costs 23.7 and 22.2 ns at 100 entities and 40.8 and 34.0 ns at 1,000,000 in this loop, and the resolved-edge query costs 24.9 and 21.7 ns and 79.7 and 70.3 ns. The loop repeats the same pixels, so it measures arithmetic with warm caches; inside a frame each pixel is queried once. A second test, three alternating pairs of two cell storage orders (slab-major and column-major), left the p50 at 1,000,000 entities unchanged.</t>
+      </section>
+      <section anchor="stage3">
+        <name>Stage 3: Rewind and Integrity</name>
+        <table anchor="tab-stage3">
+          <name>Stage 3 rewind on cpu-c11-O3</name>
+          <thead>
+            <tr>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>Frames unwound</th>
+              <th>Bytes differing</th>
+              <th>restore_abs_err</th>
+              <th>Leaked slots</th>
+              <th>Parity errors</th>
+              <th>Unfold ms</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>39</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>88</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>286</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>726</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>6855</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>71</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>132</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>378</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>1180</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>15 of 15</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>8190</td>
+            </tr>
+          </tbody>
+        </table>
+        <table anchor="tab-stage3-integrity">
+          <name>Stage 3 integrity on cpu-c11-O3; the controls are wake, fold, leak, parity, restore</name>
+          <thead>
+            <tr>
+              <th>Lattice</th>
+              <th>Entities</th>
+              <th>Observer bits refused</th>
+              <th>Envelope bits detected</th>
+              <th>Replay chain</th>
+              <th>Negative controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1170x2532</td>
+              <td>100</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>54,759, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>75,865, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>10,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>67,166, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>100,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>77,001, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>1170x2532</td>
+              <td>1,000,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>45,791, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>235,303, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>318,776, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>10,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>268,225, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>100,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>239,724, 1, 1, 1, 1</td>
+            </tr>
+            <tr>
+              <td>3840x2160</td>
+              <td>1,000,000</td>
+              <td>128/128</td>
+              <td>1792/1792</td>
+              <td>64/64</td>
+              <td>303,156, 1, 1, 1, 1</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>Over the 34 runs of all backends, the sum of bytes that differ after the unfold and of restore_abs_err is 0: the observers, cells, texels, accumulators, entities, frame header, and envelope are compared with their values at the intact anchor byte for byte. Each negative control alters one mechanism on purpose (a suppressed wake, a skipped fold, a block kept allocated, one flipped record bit). Every control reported a count above zero in every run: true. A control that reports zero would mean the check cannot fail.</t>
+      </section>
+      <section anchor="ledgers-measured">
+        <name>Four Ledgers at One Scale</name>
+        <table anchor="tab-ledgers-measured">
+          <name>The four ledgers of one run, kept separate</name>
+          <thead>
+            <tr>
+              <th>Ledger</th>
+              <th>Measured at 3840x2160 with 1,000,000 entities on cpu-c11-O3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Logical world entities</td>
+              <td>1,000,000 entities (600,000 shards, 400,000 droplets); 143,382,603 deposit updates in 16 frames</td>
+            </tr>
+            <tr>
+              <td>2. Resident slab bytes</td>
+              <td>observers 132,710,400, cells 11,082,784, plate 16,777,216 (display-bounded: 19.36 bytes per observer); accumulators 45,807,616; entities 64,001,024; ring 67,108,864; XOR blocks peak 139,460,608</td>
+            </tr>
+            <tr>
+              <td>3. Observer work</td>
+              <td>8,294,400 observers; 24,503,056 active in 16 frames; 279,085,415 query steps; mean 11.51 and max 12 steps per query</td>
+            </tr>
+            <tr>
+              <td>4. Physical throughput</td>
+              <td>p50 95.9 ns per active observer; world, fold and wake 611 ms per frame; unfold 8190 ms; seal commit 9578 ns</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section anchor="parity">
+        <name>Parity Across Backends</name>
+        <table anchor="tab-parity">
+          <name>Bit-exact parity of the experiment</name>
+          <thead>
+            <tr>
+              <th>Compared with cpu-c11-O3</th>
+              <th>Runs</th>
+              <th>Result slots</th>
+              <th>Slots that differ</th>
+              <th>Equal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>cpu-c11-O0</td>
+              <td>4</td>
+              <td>548</td>
+              <td>0</td>
+              <td>true</td>
+            </tr>
+            <tr>
+              <td>wasm32-simd128</td>
+              <td>10</td>
+              <td>1,370</td>
+              <td>0</td>
+              <td>true</td>
+            </tr>
+            <tr>
+              <td>metal4-gpu-query+c11-commit</td>
+              <td>10</td>
+              <td>1,370</td>
+              <td>0</td>
+              <td>true</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>A result slot is an integer that does not depend on timing: counts, step totals, audit results, rewind checks, and the SipHash chain over every frame header, which binds the three slab sums. The Metal backend ran 171,792 dispatches on the Metal 4 path. Each of its 270 audited frames was audited on the GPU and on the CPU, and 0 frames gave a different verdict.</t>
+      </section>
+      <section anchor="accuracy">
+        <name>Consolidation Error Against a Per-Entity Reference</name>
+        <t>A cell that holds several entities stores the moments of their independent cover, so the value a pixel reads is prefiltered at the cell pitch. The study in receipts/LIQUIDLIGHT-ACCURACY.json compares the 8-bit transmittance of the query with a reference that composes every entity covering the pixel centre. It reports two quantities on the 1170x2532 lattice: the difference per pixel, which includes the spatial detail a prefiltered cell does not carry, and the difference of the means over one cell, which is the quantity the closure estimates. Errors are fractions of full scale.</t>
+        <table anchor="tab-accuracy">
+          <name>Consolidation error; the first column group is the debris after 16 shatter frames</name>
+          <thead>
+            <tr>
+              <th>Entities</th>
+              <th>Debris pixels</th>
+              <th>Per-pixel mean abs</th>
+              <th>Per-pixel signed</th>
+              <th>Per-pixel p95</th>
+              <th>Cells</th>
+              <th>Cell-mean abs</th>
+              <th>Cell-mean signed</th>
+              <th>Intact per-pixel mean abs</th>
+              <th>Intact per-pixel signed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>100</td>
+              <td>4,096</td>
+              <td>0.0278</td>
+              <td>+0.0116</td>
+              <td>0.1490</td>
+              <td>256</td>
+              <td>0.0130</td>
+              <td>+0.0103</td>
+              <td>0.0609</td>
+              <td>+0.0113</td>
+            </tr>
+            <tr>
+              <td>1,000</td>
+              <td>4,096</td>
+              <td>0.0541</td>
+              <td>+0.0093</td>
+              <td>0.2000</td>
+              <td>256</td>
+              <td>0.0116</td>
+              <td>+0.0071</td>
+              <td>0.0995</td>
+              <td>-0.0026</td>
+            </tr>
+            <tr>
+              <td>10,000</td>
+              <td>4,096</td>
+              <td>0.0759</td>
+              <td>-0.0002</td>
+              <td>0.2392</td>
+              <td>256</td>
+              <td>0.0067</td>
+              <td>-0.0003</td>
+              <td>0.0983</td>
+              <td>+0.0039</td>
+            </tr>
+            <tr>
+              <td>100,000</td>
+              <td>4,096</td>
+              <td>0.0949</td>
+              <td>-0.0086</td>
+              <td>0.2784</td>
+              <td>256</td>
+              <td>0.0092</td>
+              <td>-0.0052</td>
+              <td>0.0812</td>
+              <td>+0.0012</td>
+            </tr>
+            <tr>
+              <td>1,000,000</td>
+              <td>2,500</td>
+              <td>0.1200</td>
+              <td>+0.0381</td>
+              <td>0.3490</td>
+              <td>62</td>
+              <td>0.0332</td>
+              <td>+0.0315</td>
+              <td>0.0793</td>
+              <td>+0.0538</td>
+            </tr>
+          </tbody>
+        </table>
+        <t>The per-pixel difference is a fidelity limit of this revision: inside a cell that holds several entities the query does not resolve one entity's edge. A single entity in a cell keeps a pixel-exact edge through the CONIC regime.</t>
+      </section>
+      <section anchor="driver-evidence">
+        <name>Driver Verification</name>
+        <t>tests/verify_driver.mjs replaces the browser with a recording host and runs the driver against the wasm32 core. It ran 132 checks with 0 failed. No browser and no physical display took part.</t>
+        <t>Every statement of this paragraph is one or more of those checks. In the event-storm run 468 notifications (input, viewport, scroll, resize, timers, worker replies) fired between frames and the count of writes to display memory outside a frame callback was 0; the driver presented 34 times in 43 frames, at most once per display opportunity. A rewind through the driver unwound 40 frames and returned display memory byte for byte. With floating chrome over the lower rows, the held observers were written zero times while hidden and the surface equalled the unobstructed one after the reveal. A stored surface of 780x1688 device pixels (133,890,048 bytes) restored with one write and zero observers woken, and 96 of 96 single-bit changes to a stored lattice were refused.</t>
+      </section>
+      <section anchor="misses">
+        <name>Targets Not Met and Limits of the Evidence</name>
+        <ul>
+          <li>Not met, stage 2: bounded O(1) per-active-observer latency independent of N. The measured values are cpu-c11-O3 1170x2532 p50 63.7/72.0/87.4/91.8/93.5 ns, ratio 1.467, slope 0.0439; cpu-c11-O3 3840x2160 p50 59.8/64.9/75.2/87.9/95.9 ns, ratio 1.604, slope 0.0542; wasm32-simd128 1170x2532 p50 90.8/97.5/99.8/112.9/115.3 ns, ratio 1.269, slope 0.0270; wasm32-simd128 3840x2160 p50 74.2/80.9/92.5/102.9/112.0 ns, ratio 1.510, slope 0.0462; metal4-gpu-query+c11-commit 1170x2532 p50 66.9/68.6/69.8/70.3/71.5 ns, ratio 1.069, slope 0.0069; metal4-gpu-query+c11-commit 3840x2160 p50 64.0/68.1/70.3/74.2/71.5 ns, ratio 1.160, slope 0.0134. The step count is at most 12 for every query at every entity count (structural); the measured time per active observer rises by the ratio shown across four decades of entity count, against a log-log slope of 0.96 to 1.05 for the per-entity reference.</li>
+          <li>Not met, 224-byte seal commit in 333 ns (charter figure). The measured values are 6968.8 ns to 13927.2 ns per commit on -O3, wasm32 and Metal runs. The timed rebuild of the envelope runs 48 SHA-256 compressions in portable C (46 in the 16-leaf Merkle tree, 2 for the world root) and two SipHash-2-4-128 evaluations; a commit that advances the frame adds 4 more compressions (previous-frame hash and key chain). It runs once per frame and its cost does not depend on lattice size or entity count.</li>
+          <li>Criterion C3 is false on cpu-c11-O3 at 3840x2160.</li>
+          <li>One machine. Timings come from a shared host and carry its noise; counts, steps, audits, and chain values do not.</li>
+          <li>The reference world is one scene family. The bound on steps is structural; the timings are those of this scene.</li>
+          <li>The driver was verified in a recording host under node. No browser and no physical display took part.</li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="implementation-status">
+      <name>Implementation Status</name>
+      <t>This section records the status of known implementations at the time of posting, in accordance with <xref target="RFC7942"/>.</t>
+      <ul>
+        <li>liquidlight reference core (native/liquidlight_core.c, native/liquidlight_core.h, native/liquidlight_query.h; strict ISO C11, zero external dependencies, zero floating-point operations): implements every layout, the three layers, the wake transitions, the rewind, the seal, and every verification level of this document. It compiles with zero warnings under -O3 -std=c11 -Wall -Wextra -Werror -ffp-contract=off.</li>
+        <li>wasm32 core (wasm/liquidlight_core.wasm): the same source compiled with --target=wasm32 -O3 -msimd128 -mbulk-memory -fno-builtin -nostdlib; zero imports.</li>
+        <li>Metal backend (native/liquidlight_metal.mm): compiles the text of the query at run time and runs it on the GPU through the Metal 4 command model, with the classic command queue as a recorded fallback. The core commits the samples and audits them.</li>
+        <li>Verification suite (tests/test_core.c) and the benchmark hosts (tests/bench_glass_shatter.c, tests/bench_glass_shatter_wasm.mjs): produce the evidence of <xref target="measured"/>.</li>
+        <li>Browser driver (driver/liquidlight-driver.mjs) with its verification (tests/verify_driver.mjs): implements the presentation contract of <xref target="presentation"/> over the wasm32 core. The verification replaces the browser with a recording host; no browser and no physical display took part (<xref target="driver-evidence"/>).</li>
+        <li>Adapter modules (driver/adapters/): integration code for the reference instruments and sites. Their status, including which integration points were checked against source, is recorded in spec/ROLLOUT-MATRIX.md.</li>
+        <li>Accuracy study (tests/accuracy_study.c): measures the consolidation error of <xref target="accuracy"/>.</li>
+        <li>Exploration runner (tests/plato_liquidlight_explore.c): proposes candidate laws of the state machine from seeded families and checks each one in a cavity that must unfold to its snapshot. It found one defect of the unfold, which was corrected before the certified run. Its results are recorded in spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md and are outside the normative text of this document.</li>
+      </ul>
+      <t>Limits of this revision, stated so that no reader has to infer them:</t>
+      <ul>
+        <li>The camera is orthographic and fixed during a run. A camera change holds every observer for one exact query.</li>
+        <li>Depth has 8 slabs. Matter inside one slab of one column composes without order.</li>
+        <li>The reference surface is one plane with one directional key light. The caustic plate carries shadow and one focusing term.</li>
+        <li>Light that reaches matter is not shadowed by other matter; only the reference surface receives shadows and caustics.</li>
+        <li>Refraction displaces the reference surface behind matter. It does not displace other matter.</li>
+        <li>A cell that holds several entities stores their mean optical effect, so a pixel inside it reads a value prefiltered at the cell pitch. <xref target="accuracy"/> gives the measured difference from a per-entity reference.</li>
+        <li>The world step, the fold, and wake resolution run on one core inside the frame. Their cost scales with the number of moving entities (<xref target="stage2"/>).</li>
+        <li>One anchor exists at a time, so speculative cavities do not nest.</li>
+        <li>The boundary event log holds 4,096 events between anchors. A client that needs more uses the exchange form of <xref target="world-step"/> and keeps its own history.</li>
+        <li>The driver writes one bounding rectangle per frame, which can cover addresses that did not change.</li>
+        <li>The wire transport of <xref target="wire-format"/> between two processes was not exercised; the frame record and the checks it relies on were.</li>
+      </ul>
+    </section>
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>Integrity has two layers with different reach. The unkeyed CRC-17 detects every single-bit and double-bit alteration of a record and needs no key, so any reader can refuse an altered record before using it. It is linear and public, so it does not stop a deliberate substitution of one valid record for another. The keyed, position-bound additive sums do: replacing, moving, or swapping carriers changes a sum unless the tags collide under a key the altering party does not hold.</t>
+      <t>An additive sum over a public multiset of tags is only as strong as the secrecy of the key. A surface that runs inside a page shares its memory with that page, so there the seal protects against alteration at rest and in transit, and against a nonconforming_peer that sends frames, and it does not protect against code that runs with the surface's own authority. A deployment that needs the second property keeps the key and the seal audit on the verifying side of the boundary.</t>
+      <t>A replayed frame fails the chain and epoch check of <xref target="wire-format"/>. A frame that claims more than 12 steps fails the header check. A restored surface that fails the seal audit MUST NOT be presented.</t>
+      <t>The fail-closed read returns zero radiance and a zero state for an altered observer, and the reference core clears its output before it checks, so a caller that ignores the return value presents black, never stale or attacker-chosen radiance.</t>
+      <t>Wake activity follows what changes on the display. The N3a states and the dirty rectangle of a frame reveal which pixels changed and when. The display itself emits the same information. A deployment that treats the timing of changes as sensitive holds a constant presentation cadence at the driver.</t>
+      <t>Resource limits are fixed at initialization: the arena, the entity capacity, the ring budget, and the event-log capacity. An input that exceeds one of them is refused with an error code and changes no state. The visible rectangle bounds observation work to visible addresses.</t>
+      <t>The presentation contract of <xref target="presentation"/> is also a safety property: because only the frame callback writes display memory, no input handler, timer, or network reply can show a frame that the seal has not committed.</t>
+    </section>
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This document has no IANA actions. Registration of a CBOR tag and a media type for "aquarius.liquidlight.v0" descriptors is deferred to a future revision.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>References</name>
+      <references>
+        <name>Normative References</name>
+        <reference anchor="RFC2119" target="https://www.rfc-editor.org/rfc/rfc2119">
+          <front>
+            <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+            <author initials="S." surname="Bradner" fullname="S. Bradner"/>
+            <date month="March" year="1997"/>
+          </front>
+          <seriesInfo name="BCP" value="14"/>
+          <seriesInfo name="RFC" value="2119"/>
+          <seriesInfo name="DOI" value="10.17487/RFC2119"/>
+        </reference>
+        <reference anchor="RFC6234" target="https://www.rfc-editor.org/rfc/rfc6234">
+          <front>
+            <title>US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)</title>
+            <author initials="D." surname="Eastlake 3rd" fullname="D. Eastlake 3rd"/>
+            <author initials="T." surname="Hansen" fullname="T. Hansen"/>
+            <date month="May" year="2011"/>
+          </front>
+          <seriesInfo name="RFC" value="6234"/>
+          <seriesInfo name="DOI" value="10.17487/RFC6234"/>
+        </reference>
+        <reference anchor="RFC8174" target="https://www.rfc-editor.org/rfc/rfc8174">
+          <front>
+            <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+            <author initials="B." surname="Leiba" fullname="B. Leiba"/>
+            <date month="May" year="2017"/>
+          </front>
+          <seriesInfo name="BCP" value="14"/>
+          <seriesInfo name="RFC" value="8174"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8174"/>
+        </reference>
+        <reference anchor="RFC8610" target="https://www.rfc-editor.org/rfc/rfc8610">
+          <front>
+            <title>Concise Data Definition Language (CDDL): A Notational Convention to Express Concise Binary Object Representation (CBOR) and JSON Data Structures</title>
+            <author initials="H." surname="Birkholz" fullname="H. Birkholz"/>
+            <author initials="C." surname="Vigano" fullname="C. Vigano"/>
+            <author initials="C." surname="Bormann" fullname="C. Bormann"/>
+            <date month="June" year="2019"/>
+          </front>
+          <seriesInfo name="RFC" value="8610"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8610"/>
+        </reference>
+        <reference anchor="RFC8949" target="https://www.rfc-editor.org/rfc/rfc8949">
+          <front>
+            <title>Concise Binary Object Representation (CBOR)</title>
+            <author initials="C." surname="Bormann" fullname="C. Bormann"/>
+            <author initials="P." surname="Hoffman" fullname="P. Hoffman"/>
+            <date month="December" year="2020"/>
+          </front>
+          <seriesInfo name="STD" value="94"/>
+          <seriesInfo name="RFC" value="8949"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8949"/>
+        </reference>
+        <reference anchor="SIPHASH">
+          <front>
+            <title>SipHash: a fast short-input PRF</title>
+            <author initials="J.-P." surname="Aumasson" fullname="J.-P. Aumasson"/>
+            <author initials="D. J." surname="Bernstein" fullname="D. J. Bernstein"/>
+            <date year="2012"/>
+          </front>
+          <refcontent>Progress in Cryptology, INDOCRYPT 2012, Lecture Notes in Computer Science Vol. 7668, pp. 489-508</refcontent>
+        </reference>
+        <reference anchor="SOFTSPACE-04">
+          <front>
+            <title>softspace and softerspace: Boundary-Locked and Nested Reversible State Spaces, Nested softspace Thinking, Pure-softspace Training, Boundary-Cut Fanout, and Verifiable Cavity Memory</title>
+            <author><organization>lmtlssss</organization></author>
+            <date month="December" year="2026"/>
+          </front>
+          <seriesInfo name="Internet-Draft" value="draft-lmtlssss-softspace-04"/>
+          <refcontent>Work in Progress</refcontent>
+        </reference>
+      </references>
+      <references>
+        <name>Informative References</name>
+        <reference anchor="AQUARIUS-220" target="https://doi.org/10.5281/zenodo.24958314">
+          <front>
+            <title>aquarius: Exact Reading and Writing in a Closed Circulation (Version 2.2.0)</title>
+            <author><organization>lmtlssss</organization></author>
+            <date month="December" year="2026"/>
+          </front>
+          <seriesInfo name="DOI" value="10.5281/zenodo.24958314"/>
+        </reference>
+        <reference anchor="BENNETT1973">
+          <front>
+            <title>Logical Reversibility of Computation</title>
+            <author initials="C. H." surname="Bennett" fullname="C. H. Bennett"/>
+            <date month="November" year="1973"/>
+          </front>
+          <refcontent>IBM Journal of Research and Development Vol. 17, No. 6, pp. 525-532</refcontent>
+        </reference>
+        <reference anchor="HTML" target="https://html.spec.whatwg.org/">
+          <front>
+            <title>HTML Living Standard</title>
+            <author><organization>WHATWG</organization></author>
+            <date/>
+          </front>
+        </reference>
+        <reference anchor="ISO11898">
+          <front>
+            <title>Road vehicles, Controller area network (CAN), Part 1: Data link layer and physical signalling</title>
+            <author><organization>International Organization for Standardization</organization></author>
+            <date month="December" year="2015"/>
+          </front>
+          <refcontent>ISO 11898-1:2015</refcontent>
+        </reference>
+        <reference anchor="PORTERDUFF1984">
+          <front>
+            <title>Compositing Digital Images</title>
+            <author initials="T." surname="Porter" fullname="T. Porter"/>
+            <author initials="T." surname="Duff" fullname="T. Duff"/>
+            <date month="July" year="1984"/>
+          </front>
+          <refcontent>Computer Graphics (SIGGRAPH 84 Proceedings) Vol. 18, No. 3, pp. 253-259</refcontent>
+        </reference>
+        <reference anchor="RESIZE-OBSERVER" target="https://www.w3.org/TR/resize-observer/">
+          <front>
+            <title>Resize Observer</title>
+            <author><organization>World Wide Web Consortium</organization></author>
+            <date/>
+          </front>
+          <refcontent>W3C Working Draft</refcontent>
+        </reference>
+        <reference anchor="RFC7942" target="https://www.rfc-editor.org/rfc/rfc7942">
+          <front>
+            <title>Improving Awareness of Running Code: The Implementation Status Section</title>
+            <author initials="Y." surname="Sheffer" fullname="Y. Sheffer"/>
+            <author initials="A." surname="Farrel" fullname="A. Farrel"/>
+            <date month="July" year="2016"/>
+          </front>
+          <seriesInfo name="BCP" value="205"/>
+          <seriesInfo name="RFC" value="7942"/>
+          <seriesInfo name="DOI" value="10.17487/RFC7942"/>
+        </reference>
+        <reference anchor="SCHLICK1994">
+          <front>
+            <title>An Inexpensive BRDF Model for Physically-based Rendering</title>
+            <author initials="C." surname="Schlick" fullname="C. Schlick"/>
+            <date year="1994"/>
+          </front>
+          <refcontent>Computer Graphics Forum Vol. 13, No. 3, pp. 233-246</refcontent>
+        </reference>
+        <reference anchor="SKILLING2004">
+          <front>
+            <title>Programming the Hilbert Curve</title>
+            <author initials="J." surname="Skilling" fullname="J. Skilling"/>
+            <date year="2004"/>
+          </front>
+          <refcontent>AIP Conference Proceedings Vol. 707, pp. 381-387</refcontent>
+        </reference>
+        <reference anchor="TOKSVIG2005">
+          <front>
+            <title>Mipmapping Normal Maps</title>
+            <author initials="M." surname="Toksvig" fullname="M. Toksvig"/>
+            <date year="2005"/>
+          </front>
+          <refcontent>Journal of Graphics Tools Vol. 10, No. 3, pp. 65-71</refcontent>
+        </reference>
+      </references>
+    </references>
+    <section anchor="reference-query">
+      <name>Reference Query</name>
+      <t>The normative text of the query is native/liquidlight_query.h. It is written in the common subset of ISO C11 and the Metal Shading Language and uses 32-bit integers only. This appendix gives its outline. fl(v, n) is floor(v / 2^n) for either sign.</t>
+      <sourcecode type="pseudocode"><![CDATA[
+sample observe(frame fr, cells, plate, hil4, x, y):
+  cu = x >> cs;  cv = y >> cs
+  xq = 2 (x mod B) - (B - 1);  yq = 2 (y mod B) - (B - 1)
+  T[3] = 65535;  L[3] = 0;  du = dv = 0;  steps = 0
+  for s in 0..7:                                  # 8 steps
+    c = cells[fine(cu, cv, s)];  steps += 1
+    if c.regime == VACUUM: continue
+    cov = coverage(c, xq, yq)                     # 0..255
+    if cov == 0: continue
+    n = local normal (lens gradient for a resolved droplet)
+    nz = NZ[(nu nu + nv nv) >> 7]
+    F = eta ? 10 + ((245 POW5[nz]) >> 8) : 0
+    for each channel k:
+      sh = (F (env_k + ((key_k lobe) >> 8))) >> 8
+         + (sigma (((key_k >> 2) ndl) >> 7)) >> 8 + Le_k 2048
+      L[k] += (T[k] ((cov min(sh, 65535)) / 255)) >> 16
+      t = EXP2[tau_k];  if c.regime == CONIC: t = (t (255 - F)) / 255
+      T[k] = (T[k] (((255 - cov) 65535 + cov t) / 255)) >> 16
+    if eta: du += fl(cov eta nu, 13);  dv += fl(cov eta nv, 13)
+    if T == 0: break
+  if a covered cell had sigma != 0:               # 1 step
+    C = cells[level4(cu, cv, slab of the first such cell)]
+    L += lobe weight * consolidated scatter and emission of C
+    dep = hil4[C];  steps += 1
+  if T != 0:
+    clamp (du, dv) to +- defl_max
+    if du == 0 and dv == 0:                       # 1 step
+      E = plate[texel(x, y)] XOR E0;  steps += 1
+    else:                                         # 3 steps
+      for each channel k:
+        (px, py) = (x, y) + fl(fl((du, dv) disp_k, 8), 4)
+        E_k = plate[texel(px, py)].E_k XOR E0_k
+        mask |= 1 << sector(texel);  steps += 1
+    k = (T albedo) / 255;  L += (k E) >> 8
+    khat = ceil(15 k / 65535)
+  return (min(L >> 6, 1023), dep, mask, khat, steps)
+]]></sourcecode>
+    </section>
+    <section anchor="reference-values">
+      <name>Reference Values</name>
+      <t>An implementation can check itself against the values below. The hash and PRF answers were also computed by independent oracles (SHA-256 by a second library, SipHash-2-4-128 by a second library); tools/verify_vectors.py runs that comparison.</t>
+      <artwork type="ascii-art"><![CDATA[
+sha256 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b785
+    2b855
+siphash128 0 a3817f04ba25a8e66df67214c7550293
+sha256 1 084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadf
+    f29c5
+siphash128 1 152ed8801e71b0369036fdf752c9822e
+sha256 7 ab764db46a4b504f034619a51475e900366a04738693b13a742845930da
+    f74e4
+siphash128 7 4dc8ec25a19cab4636d44872e4e8d6ff
+sha256 8 0865c1be255b33b69c4c1b7df3646cd2b7feab36f595044ab191176f166
+    8d9ad
+siphash128 8 c38b6777a9d63d87a62e1582170fce58
+sha256 15 98b03249d75e642ef41f16fc71486ea85b551fc8c90324be773d396785
+    2f790c
+siphash128 15 a7a5d0ed3edc27c112b49a5213dcf5ee
+sha256 24 73281455a5e6186744d4ddbb1d5a10958c9d8e34f150c9f8912eaa4b8f
+    3996ad
+siphash128 24 df3a613c85c227567b7bdcd0eb7f1847
+sha256 55 e7313d333c272e639f790978283f9eb392e843d0f29b7016828bb1daa4
+    aac70b
+siphash128 55 f181ab1f639d2579c277f6a415253725
+sha256 56 4324d65f3c103567f5589c710bc08f8523f929a9272e3af36fc968e52a
+    bc6c27
+siphash128 56 bd0566ee17d36b47a7a71188d3769e49
+sha256 64 39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1
+    882241
+siphash128 64 4c1e0601fbd7edb654065027d246e47e
+sha256 144 01a4b7965629e3a2ec0a5abb04e129c54b384c6388666e5c0608a4557
+    9a59e18
+siphash128 144 868d1c465486b8a449f2fddfb4bdf647
+sha256 192 ec6732214091fa8455ee2251fb756475b04ec62610fbceaa64218a11f
+    af571cd
+siphash128 192 b0c6fe46ff12c1f7c802f0dc94eec18a
+sha256 200 2c7e18c942ef065b526a2d4e5546283749cd3ddfb51d8fc71f4271736
+    3685f46
+siphash128 200 511a87309c0e5105d3e7a542c00efd4e
+merkle16 192 3bd659135c470286019c1dd46385ece10c91bf12e8844e702d0602c
+    e2d5e3f82
+]]></artwork>
+      <t>Chain values of the experiment (the same on every backend that ran the run):</t>
+      <table anchor="tab-chain">
+        <name>Header chain values (hexadecimal)</name>
+        <thead>
+          <tr>
+            <th>Lattice</th>
+            <th>Entities</th>
+            <th>Cold frame</th>
+            <th>Intact anchor</th>
+            <th>16 shatter frames</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1170x2532</td>
+            <td>100</td>
+            <td>a3cf844fd03eb199</td>
+            <td>f4d8eda79c108ed4</td>
+            <td>d3c4271c847fa30e</td>
+          </tr>
+          <tr>
+            <td>1170x2532</td>
+            <td>1,000</td>
+            <td>6d45faf4b24ad9c0</td>
+            <td>2a7131acdc05b1e7</td>
+            <td>6c34e7dbcd7991b0</td>
+          </tr>
+          <tr>
+            <td>1170x2532</td>
+            <td>10,000</td>
+            <td>d0520a8a24606dc5</td>
+            <td>b67588963e20691c</td>
+            <td>43725cfdfce171ce</td>
+          </tr>
+          <tr>
+            <td>1170x2532</td>
+            <td>100,000</td>
+            <td>58e507b91b4d6055</td>
+            <td>f4f1e47640ac4124</td>
+            <td>54bf0235a974d832</td>
+          </tr>
+          <tr>
+            <td>1170x2532</td>
+            <td>1,000,000</td>
+            <td>1fb1c4d5ccbc0192</td>
+            <td>031b438960de0432</td>
+            <td>26f742b66c5e1bfc</td>
+          </tr>
+          <tr>
+            <td>3840x2160</td>
+            <td>100</td>
+            <td>ede080b3b1490dd3</td>
+            <td>83430c1a636819c0</td>
+            <td>556ea53a872c6306</td>
+          </tr>
+          <tr>
+            <td>3840x2160</td>
+            <td>1,000</td>
+            <td>0f5cd33772b9f936</td>
+            <td>21a9f17ca7b69aa5</td>
+            <td>f83566ddb8fcdc5b</td>
+          </tr>
+          <tr>
+            <td>3840x2160</td>
+            <td>10,000</td>
+            <td>9e839369781141a4</td>
+            <td>55e1f96c34863493</td>
+            <td>e18dcb0b0c6272cd</td>
+          </tr>
+          <tr>
+            <td>3840x2160</td>
+            <td>100,000</td>
+            <td>205a451f9541bbc0</td>
+            <td>307dc4cb36ff0033</td>
+            <td>f3c887b5f7813785</td>
+          </tr>
+          <tr>
+            <td>3840x2160</td>
+            <td>1,000,000</td>
+            <td>488fafb8b630ee71</td>
+            <td>b533efcf7a804a15</td>
+            <td>570dc26ba25f5e8e</td>
+          </tr>
+        </tbody>
+      </table>
+      <t>The value after the unfold equals the value at the intact anchor in every row: true. &lt;!-- VALUES:END --&gt;</t>
+    </section>
+  </back>
+</rfc>

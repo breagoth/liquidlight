@@ -1,0 +1,14 @@
+[wasm32-simd128] lattice 1170x2532
+  1170x2532 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 90.8 / 131.2 / 154.5 ns per active observer (944 batches, best of 5 passes), restore_abs_err=0, 18.9 s
+  1170x2532 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 97.5 / 130.4 / 152.0 ns per active observer (1212 batches, best of 5 passes), restore_abs_err=0, 10.8 s
+  1170x2532 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 99.8 / 123.9 / 141.5 ns per active observer (1429 batches, best of 5 passes), restore_abs_err=0, 12.0 s
+  1170x2532 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 112.9 / 135.0 / 155.4 ns per active observer (1663 batches, best of 5 passes), restore_abs_err=0, 22.1 s
+  1170x2532 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 115.3 / 140.0 / 161.4 ns per active observer (1684 batches, best of 5 passes), restore_abs_err=0, 101.5 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.269, slope 0.0270) C4=1 (p95 1.130, p99 1.141) C5=1 (slope 0.959) C6=1 C7=1 C8=1
+[wasm32-simd128] lattice 3840x2160
+  3840x2160 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 74.2 / 91.8 / 111.3 ns per active observer (3145 batches, best of 5 passes), restore_abs_err=0, 43.6 s
+  3840x2160 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 80.9 / 99.7 / 109.4 ns per active observer (4037 batches, best of 5 passes), restore_abs_err=0, 18.7 s
+  3840x2160 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 92.5 / 114.0 / 122.6 ns per active observer (4604 batches, best of 5 passes), restore_abs_err=0, 25.9 s
+  3840x2160 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 102.9 / 122.0 / 127.8 ns per active observer (5328 batches, best of 5 passes), restore_abs_err=0, 39.9 s
+  3840x2160 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 112.0 / 128.2 / 133.6 ns per active observer (5990 batches, best of 5 passes), restore_abs_err=0, 144.5 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.510, slope 0.0462) C4=1 (p95 1.397, p99 1.221) C5=1 (slope 0.958) C6=1 C7=1 C8=1

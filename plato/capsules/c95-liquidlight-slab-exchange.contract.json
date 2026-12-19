@@ -1,0 +1,31 @@
+{
+  "id": "c95-liquidlight-slab-exchange",
+  "prefix": "llx",
+  "cycle": 95,
+  "stratum": 8,
+  "domain": "fixed-point-beer-lambert-slab-exchange",
+  "author": "lmtlssss+liquidlight",
+  "title": "liquidlight Fixed-Point Beer-Lambert Column and (Z/2)^3 Depth-Slab Exchange",
+  "lawLine": "Absorbing slabs trade places unseen.",
+  "opticalLaw": "Eight absorbing depth slabs composed in Q16 with truncation give the same transmittance in every (Z/2)^3 exchange view up to 7 units of 2^-16. Emission is order-dependent and is refused.",
+  "ioSignature": "int llx_selfcheck(void); int llx_port(const double *x, int n, double *y, int m)",
+  "invariants": [
+    "Every (Z/2)^3 exchange view of an absorbing 8-slab column differs from the identity view by at most 7 units of 2^-16 in Q16 transmittance",
+    "The 10-bit radiance code of the column differs by at most 1 quantum between any two exchange views",
+    "Each view lies less than 8 units of 2^-16 below the order-free real product of the slab factors",
+    "The exchanges form the group (Z/2)^3: storing slabs exchanged by m and viewing by m returns the identity value exactly, and views compose by xor",
+    "negative_control: an emissive column moves by more than the bound under exchange and the port returns the invariant failure code"
+  ],
+  "selfcheck": "llx_selfcheck",
+  "port": "llx_port",
+  "portMeaning": "x0..x7 are slab transmittances, x8..x15 slab coverages, x16 the view mask 0..7, x17 an optional emission level; y = [T identity, T view, |dT| units, code identity, code view, |dL| units].",
+  "organ": null,
+  "dependsOn": [],
+  "bridges": [
+    {
+      "facet": "op_c93_continuum_pyro_planck_rte",
+      "sharedInvariant": "Attenuation along a ray composes multiplicatively and the pure-absorption limit is order-free",
+      "transferLaw": "A continuum radiative-transfer column quantized into eight Q16 slabs keeps its absorption-only exchange symmetry to within one radiance quantum."
+    }
+  ]
+}

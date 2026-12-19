@@ -1,0 +1,69 @@
+{
+ "schema": "liquidlight.parity.v0",
+ "reference": "cpu-c11-O3",
+ "reference_exact_criteria_true": true,
+ "exact_criteria": [
+  "C1_max_steps_within_budget",
+  "C2_isolation_audit_exact",
+  "C6_still_sleep_ratio_above_0p95",
+  "C7_rewind_and_integrity",
+  "C8_negative_controls_leave_zero"
+ ],
+ "comparisons": [
+  {
+   "backend": "cpu-c11-O0",
+   "exact_criteria_true": true,
+   "runs_compared": 4,
+   "slots_compared": 548,
+   "state_mismatch_slots": 0,
+   "equal": true,
+   "chains": {
+    "1170x2532 N=100": "f4d8eda79c108ed4",
+    "1170x2532 N=10000": "b67588963e20691c",
+    "3840x2160 N=100": "83430c1a636819c0",
+    "3840x2160 N=10000": "55e1f96c34863493"
+   }
+  },
+  {
+   "backend": "wasm32-simd128",
+   "exact_criteria_true": true,
+   "runs_compared": 10,
+   "slots_compared": 1370,
+   "state_mismatch_slots": 0,
+   "equal": true,
+   "chains": {
+    "1170x2532 N=100": "f4d8eda79c108ed4",
+    "1170x2532 N=1000": "2a7131acdc05b1e7",
+    "1170x2532 N=10000": "b67588963e20691c",
+    "1170x2532 N=100000": "f4f1e47640ac4124",
+    "1170x2532 N=1000000": "031b438960de0432",
+    "3840x2160 N=100": "83430c1a636819c0",
+    "3840x2160 N=1000": "21a9f17ca7b69aa5",
+    "3840x2160 N=10000": "55e1f96c34863493",
+    "3840x2160 N=100000": "307dc4cb36ff0033",
+    "3840x2160 N=1000000": "b533efcf7a804a15"
+   }
+  },
+  {
+   "backend": "metal4-gpu-query+c11-commit",
+   "exact_criteria_true": true,
+   "runs_compared": 10,
+   "slots_compared": 1370,
+   "state_mismatch_slots": 0,
+   "equal": true,
+   "chains": {
+    "1170x2532 N=100": "f4d8eda79c108ed4",
+    "1170x2532 N=1000": "2a7131acdc05b1e7",
+    "1170x2532 N=10000": "b67588963e20691c",
+    "1170x2532 N=100000": "f4f1e47640ac4124",
+    "1170x2532 N=1000000": "031b438960de0432",
+    "3840x2160 N=100": "83430c1a636819c0",
+    "3840x2160 N=1000": "21a9f17ca7b69aa5",
+    "3840x2160 N=10000": "55e1f96c34863493",
+    "3840x2160 N=100000": "307dc4cb36ff0033",
+    "3840x2160 N=1000000": "b533efcf7a804a15"
+   }
+  }
+ ],
+ "all_equal": true
+}

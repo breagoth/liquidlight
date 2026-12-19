@@ -1,0 +1,738 @@
+{
+ "schema": "liquidlight.master.receipt.v0",
+ "provenance_tag": "measured",
+ "workspace": "liquidlight revision 00",
+ "host": {
+  "model": "Mac18,5",
+  "cpu": "Apple M6",
+  "logical_cpus": 12,
+  "memory_bytes": 17179869184,
+  "os_version": "27.0",
+  "load_average_1m": 17.52,
+  "load_average_5m": 18.58,
+  "measured_utc": "2026-12-19T00:44:24Z",
+  "compiler": "Apple LLVM 21.0.0 (clang-2100.5.3.3)"
+ },
+ "phase_1_core_primitive_and_glass_shatter": {
+  "status": "exact criteria C1, C2, C6, C7, C8 true on every backend and lattice; parity equal on every slot; timing criteria false on 1 of 8 backend-lattice cells; 2 charter target(s) not met",
+  "clean_pass": false,
+  "certified_run": {
+   "name": "run 3",
+   "started_utc": "2026-12-19T00:44:24Z",
+   "finished_utc": "2026-12-19T01:11:27Z",
+   "exit_status": {
+    "cpu-c11-O3": 1,
+    "wasm32-simd128": 0,
+    "metal": 0,
+    "cpu-c11-O0": 0
+   }
+  },
+  "criteria_false_cells": [
+   {
+    "backend": "cpu-c11-O3",
+    "lattice": "3840x2160",
+    "criteria_false": [
+     "C3_p50_flat"
+    ]
+   }
+  ],
+  "charter_targets": [
+   {
+    "target": "Stage 1: N3a = 0 sleep ratio above 95% on the still scene",
+    "met": true,
+    "measured": "still sleep ratio min 1.000000 over 34 runs; with the calm ripple the minimum is 0.980990"
+   },
+   {
+    "target": "Stage 2: bounded O(1) per-active-observer latency independent of N",
+    "met": false,
+    "measured": "cpu-c11-O3 1170x2532 p50 63.7/72.0/87.4/91.8/93.5 ns, ratio 1.467, slope 0.0439; cpu-c11-O3 3840x2160 p50 59.8/64.9/75.2/87.9/95.9 ns, ratio 1.604, slope 0.0542; wasm32-simd128 1170x2532 p50 90.8/97.5/99.8/112.9/115.3 ns, ratio 1.269, slope 0.0270; wasm32-simd128 3840x2160 p50 74.2/80.9/92.5/102.9/112.0 ns, ratio 1.510, slope 0.0462; metal4-gpu-query+c11-commit 1170x2532 p50 66.9/68.6/69.8/70.3/71.5 ns, ratio 1.069, slope 0.0069; metal4-gpu-query+c11-commit 3840x2160 p50 64.0/68.1/70.3/74.2/71.5 ns, ratio 1.160, slope 0.0134",
+    "statement": "the step count is at most 12 for every query at every entity count (structural); the measured time per active observer rises by the ratio shown across four decades of entity count, against a log-log slope of 0.96 to 1.05 for the per-entity reference"
+   },
+   {
+    "target": "Stage 2: exact active-pixel isolation",
+    "met": true,
+    "measured": "0 state_mismatch observers in every audited frame of every run; max steps 12"
+   },
+   {
+    "target": "Stage 3: restore_abs_err 0.0, 0 leaked slots, 0 parity errors",
+    "met": true,
+    "measured": "sum over 34 runs of restore_abs_err, bytes differing, leaked slots and parity errors: 0"
+   },
+   {
+    "target": "Stage 3: 128 of 128 single-bit mutation checks fail closed",
+    "met": true,
+    "measured": "tested/parity detected/read refused per run: [(128, 128, 128)]"
+   },
+   {
+    "target": "224-byte seal commit in 333 ns (charter figure)",
+    "met": false,
+    "measured": "6968.8 ns to 13927.2 ns per commit on -O3, wasm32 and Metal runs",
+    "statement": "the timed rebuild of the envelope runs 48 SHA-256 compressions in portable C (46 in the 16-leaf Merkle tree, 2 for the world root) and two SipHash-2-4-128 evaluations; a commit that advances the frame adds 4 more compressions (previous-frame hash and key chain). It runs once per frame and its cost does not depend on lattice size or entity count"
+   }
+  ],
+  "c3_across_runs": [
+   {
+    "backend": "cpu-c11-O3",
+    "lattice": "1170x2532",
+    "this_run": {
+     "slope": 0.04385,
+     "ratio": 1.4674,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.04927,
+     "ratio": 1.5217,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.04514,
+     "ratio": 1.4615,
+     "C3": true
+    }
+   },
+   {
+    "backend": "cpu-c11-O3",
+    "lattice": "3840x2160",
+    "this_run": {
+     "slope": 0.05419,
+     "ratio": 1.6041,
+     "C3": false
+    },
+    "run_1": {
+     "slope": 0.04482,
+     "ratio": 1.5,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.0532,
+     "ratio": 1.583,
+     "C3": false
+    }
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "1170x2532",
+    "this_run": {
+     "slope": 0.02702995381500635,
+     "ratio": 1.2687599272205394,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.04363273432251057,
+     "ratio": 1.4670537832383246,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.02801308269368254,
+     "ratio": 1.310540784506811,
+     "C3": true
+    }
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "3840x2160",
+    "this_run": {
+     "slope": 0.046198459610488796,
+     "ratio": 1.5095953947368421,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.04182878861202942,
+     "ratio": 1.4279475065616798,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.04809828837330898,
+     "ratio": 1.53469048608226,
+     "C3": true
+    }
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "1170x2532",
+    "this_run": {
+     "slope": 0.00689,
+     "ratio": 1.0693,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.0171,
+     "ratio": 1.1773,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.00028,
+     "ratio": 1.0586,
+     "C3": true
+    }
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "3840x2160",
+    "this_run": {
+     "slope": 0.01344,
+     "ratio": 1.1603,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.00179,
+     "ratio": 1.3216,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.00595,
+     "ratio": 1.058,
+     "C3": true
+    }
+   },
+   {
+    "backend": "cpu-c11-O0",
+    "lattice": "1170x2532",
+    "this_run": {
+     "slope": 0.03349,
+     "ratio": 1.1668,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.04582,
+     "ratio": 1.2349,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.05501,
+     "ratio": 1.2883,
+     "C3": false
+    }
+   },
+   {
+    "backend": "cpu-c11-O0",
+    "lattice": "3840x2160",
+    "this_run": {
+     "slope": 0.02316,
+     "ratio": 1.1125,
+     "C3": true
+    },
+    "run_1": {
+     "slope": 0.02272,
+     "ratio": 1.1103,
+     "C3": true
+    },
+    "run_2": {
+     "slope": 0.02796,
+     "ratio": 1.1374,
+     "C3": true
+    }
+   }
+  ],
+  "parity": [
+   {
+    "backend": "cpu-c11-O0",
+    "runs": 4,
+    "slots": 548,
+    "slots_that_differ": 0
+   },
+   {
+    "backend": "wasm32-simd128",
+    "runs": 10,
+    "slots": 1370,
+    "slots_that_differ": 0
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "runs": 10,
+    "slots": 1370,
+    "slots_that_differ": 0
+   }
+  ],
+  "metal_cross_audit": {
+   "api_path": "Metal 4 (MTL4CommandQueue, MTL4CommandBuffer, MTL4ArgumentTable, MTL4Compiler)",
+   "dispatches": 171792,
+   "audited_frames": 270,
+   "frames_with_different_verdict": 0
+  },
+  "stage2_summary": [
+   {
+    "backend": "cpu-c11-O3",
+    "lattice": "1170x2532",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     63.721,
+     72.021,
+     87.402,
+     91.797,
+     93.506
+    ],
+    "stage2_p95_ns": [
+     76.904,
+     104.248,
+     128.174,
+     108.154,
+     107.91
+    ],
+    "stage2_p99_ns": [
+     95.459,
+     143.311,
+     155.762,
+     115.967,
+     114.502
+    ],
+    "p50_max_over_min": 1.4674,
+    "p50_loglog_slope": 0.04385
+   },
+   {
+    "backend": "cpu-c11-O3",
+    "lattice": "3840x2160",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     59.814,
+     64.941,
+     75.195,
+     87.891,
+     95.947
+    ],
+    "stage2_p95_ns": [
+     76.416,
+     82.764,
+     95.459,
+     107.178,
+     113.77
+    ],
+    "stage2_p99_ns": [
+     94.482,
+     93.018,
+     104.248,
+     122.07,
+     125.244
+    ],
+    "p50_max_over_min": 1.6041,
+    "p50_loglog_slope": 0.05419
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "1170x2532",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     90.840576171875,
+     97.49365234375,
+     99.751708984375,
+     112.85400390625,
+     115.2548828125
+    ],
+    "stage2_p95_ns": [
+     131.18505859375,
+     130.38134765625,
+     123.91162109375,
+     134.989501953125,
+     139.994384765625
+    ],
+    "stage2_p99_ns": [
+     154.50048828125,
+     152.008056640625,
+     141.48974609375,
+     155.436279296875,
+     161.407470703125
+    ],
+    "p50_max_over_min": 1.2687599272205394,
+    "p50_loglog_slope": 0.02702995381500635
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "3840x2160",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     74.21875,
+     80.902099609375,
+     92.4580078125,
+     102.8544921875,
+     112.040283203125
+    ],
+    "stage2_p95_ns": [
+     91.766357421875,
+     99.7314453125,
+     114.02392578125,
+     121.989013671875,
+     128.224853515625
+    ],
+    "stage2_p99_ns": [
+     111.307861328125,
+     109.446044921875,
+     122.61962890625,
+     127.838134765625,
+     133.646728515625
+    ],
+    "p50_max_over_min": 1.5095953947368421,
+    "p50_loglog_slope": 0.046198459610488796
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "1170x2532",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     66.895,
+     68.604,
+     69.824,
+     70.312,
+     71.533
+    ],
+    "stage2_p95_ns": [
+     71.289,
+     76.172,
+     77.393,
+     76.904,
+     97.168
+    ],
+    "stage2_p99_ns": [
+     152.738,
+     109.131,
+     154.812,
+     113.525,
+     134.033
+    ],
+    "p50_max_over_min": 1.0693,
+    "p50_loglog_slope": 0.00689
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "3840x2160",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     63.965,
+     68.115,
+     70.312,
+     74.219,
+     71.533
+    ],
+    "stage2_p95_ns": [
+     69.092,
+     71.777,
+     73.975,
+     98.389,
+     83.008
+    ],
+    "stage2_p99_ns": [
+     93.018,
+     78.613,
+     87.158,
+     109.863,
+     109.619
+    ],
+    "p50_max_over_min": 1.1603,
+    "p50_loglog_slope": 0.01344
+   }
+  ],
+  "core_verification": {
+   "checks": 105,
+   "failed": 0,
+   "o0_o3_transcripts_byte_identical": true
+  },
+  "hash_vectors": {
+   "checked": 25,
+   "failed": 0,
+   "sha256_oracle": "hashlib",
+   "siphash_oracle": "OpenSSL 3.5.10 1 Dec 2026"
+  },
+  "wasm": [
+   {
+    "module": "wasm/liquidlight_core.wasm",
+    "bytes": 95936,
+    "imports": 0,
+    "exports": 64
+   },
+   {
+    "module": "wasm/liquidlight_bench.wasm",
+    "bytes": 107659,
+    "imports": 0,
+    "exports": 72
+   }
+  ],
+  "specification": {
+   "markdown_printable_ascii_only": true,
+   "rfcxml_conversion": {
+    "exit_status": 0,
+    "anchors": 86,
+    "cross_references_resolved": 62,
+    "references": 17,
+    "every_reference_cited": true
+   },
+   "xmllint_well_formed": true,
+   "xml2rfc_rendering": {
+    "tool": "xml2rfc 3.35.0",
+    "where": "scratch virtual environment under build/",
+    "exit_status": 0,
+    "errors": 0,
+    "warnings": 163,
+    "warnings_about_line_or_table_width": 163,
+    "output": "build/xml2rfc/draft-lmtlssss-liquidlight-00.txt (scratch, 2912 lines)"
+   },
+   "measured_sections_current_with_receipts": true,
+   "xml_sections": 51,
+   "xml_tables": 18,
+   "xml_artwork_and_sourcecode_blocks": 20
+  },
+  "clean_build": {
+   "where": "build/fresh: the files of the work tree without build/, with refs/ linked read-only",
+   "compiler_warnings": 0,
+   "core_checks": [
+    105,
+    0
+   ],
+   "driver_checks": [
+    132,
+    0
+   ],
+   "certified_hash_list_entries": 15,
+   "entries_byte_identical_to_the_certified_run": 15,
+   "entries_that_differ": []
+  },
+  "consolidation_error": [
+   {
+    "entities": 100,
+    "debris_per_pixel_mean_abs": 0.02776,
+    "debris_per_pixel_mean_signed": 0.01164,
+    "debris_cell_mean_abs": 0.01302,
+    "debris_cell_mean_signed": 0.01032
+   },
+   {
+    "entities": 1000,
+    "debris_per_pixel_mean_abs": 0.05415,
+    "debris_per_pixel_mean_signed": 0.00934,
+    "debris_cell_mean_abs": 0.01162,
+    "debris_cell_mean_signed": 0.00713
+   },
+   {
+    "entities": 10000,
+    "debris_per_pixel_mean_abs": 0.07591,
+    "debris_per_pixel_mean_signed": -0.00021,
+    "debris_cell_mean_abs": 0.00673,
+    "debris_cell_mean_signed": -0.00027
+   },
+   {
+    "entities": 100000,
+    "debris_per_pixel_mean_abs": 0.09489,
+    "debris_per_pixel_mean_signed": -0.00857,
+    "debris_cell_mean_abs": 0.00915,
+    "debris_cell_mean_signed": -0.00524
+   },
+   {
+    "entities": 1000000,
+    "debris_per_pixel_mean_abs": 0.12004,
+    "debris_per_pixel_mean_signed": 0.03809,
+    "debris_cell_mean_abs": 0.03324,
+    "debris_cell_mean_signed": 0.03147
+   }
+  ],
+  "receipt": "receipts/LIQUIDLIGHT-M6-RECEIPT.json"
+ },
+ "phase_2_driver_and_adapters": {
+  "status": "driver verification: 132 checks, 0 failed; adapters executed here against the real core; no target repository was changed, built or deployed",
+  "clean_pass": true,
+  "verification_host": "a recording host under v26.15.0; no browser and no physical display",
+  "adapters": {
+   "targets": [
+    "glass",
+    "water",
+    "beach",
+    "brot",
+    "fluid",
+    "denserender",
+    "jolt",
+    "aquariuslab.org",
+    "colony.technology"
+   ],
+   "integration_points_verified": 42,
+   "integration_points_unverified": 5
+  },
+  "measured": {
+   "mobile_cold_frame_ms_wasm": 277.8,
+   "mobile_arena_bytes": 219217920,
+   "storm": {
+    "notifications": 468,
+    "frames": 43,
+    "presents": 34,
+    "idleFrames": 9,
+    "requests": 43,
+    "framesUnwound": 40
+   },
+   "persist": {
+    "lattice": "780x1688",
+    "snapshot_bytes": 133890048,
+    "build_ms_wasm": 169.8,
+    "restore_ms_wasm": 53.7
+   },
+   "denserender": {
+    "records": 133941,
+    "phase_feed_particles": 16743
+   },
+   "site_aquariuslab.org": {
+    "lattice": "780x1688",
+    "sealed_bytes": 126287872,
+    "stored_bytes": 2423820,
+    "first_load_ms_wasm": 200.7,
+    "restored_load_ms_wasm": 153
+   },
+   "site_colony.technology": {
+    "lattice": "780x1688",
+    "sealed_bytes": 126287872,
+    "stored_bytes": 2423820,
+    "first_load_ms_wasm": 230.7,
+    "restored_load_ms_wasm": 159.7
+   }
+  },
+  "rollout_matrix": "spec/ROLLOUT-MATRIX.md",
+  "receipt": "receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json"
+ },
+ "phase_3_plato_self_exploration": {
+  "status": "357 candidates, 53 survivors, 304 rejected; planted false claims rejected 4 of 4; planted true claims survived 3 of 3; -O0 and -O3 outputs byte-identical: true; survivors are empirical, not proofs",
+  "clean_pass": true,
+  "cavities": {
+   "entered": 5592,
+   "exact_after_unfold": 5592,
+   "state_mismatch": 0,
+   "seal_audit_failures": 0,
+   "parity_errors": 0,
+   "frames": 18498,
+   "audits": 5509,
+   "audit_and_layer2_mismatch_total_inside_trials": 0
+  },
+  "survivor_seal_sha256": "d4c9fec488b89d29f4e5f5ef5ec4dd6cd35932d85f35638aa7195fa05033ecc7",
+  "not_ported": "the U(32) monad views named in the charter; the view family here is the group (Z/2)^3 of depth-slab exchanges",
+  "capsule": {
+   "id": "c95-liquidlight-slab-exchange",
+   "contract_errors": 0,
+   "measured_line": "llx columns=20000 views=7 max_units_below_real=5.269 max_view_units=4 max_code_quanta=1 emissive_refused=1999/2000 PASS",
+   "applied_to_aquariuslab_computer": false
+  },
+  "document": "spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md",
+  "receipt": "receipts/PLATO-EXPLORATION-RECEIPT.json",
+  "ran_with_phase_1_criteria_unmet": true,
+  "gate_decision": "Phase 3 ran although Phase 1 has unmet items (see criteria_false_cells and charter_targets). The exact criteria and the parity are true; the unmet items are timing figures. This was the session's decision, on reviewer guidance, and it is recorded here for owner review."
+ },
+ "hygiene": {
+  "files_with_host_path_or_credential_pattern": [],
+  "editorial": {
+   "documents": 4,
+   "flagged_sentences": 0,
+   "sentences": 1047
+  }
+ },
+ "corrections_made_during_the_work": [
+  "epoch tag of an observer is 1 + (frame epoch mod 7): an observed record can no longer equal the vacuum record",
+  "a rewind rewrites the present buffer of each restored observer and reports its rectangle; ll_framebuffer_rebuild derives the buffer from the lattice",
+  "a rewind that returns observers to never-observed holds their columns again",
+  "ll_unfold_to_anchor also returns boundary events that no frame has absorbed",
+  "a full boundary event log refuses the next event before any state changes",
+  "ll_exchange_cell: deposits for a client that owns a reversible world, with the rewind contract on the client",
+  "one post-rewind pass per unfold in place of one per frame",
+  "-O0 binaries are built from named objects so that their SHA-256 is reproducible",
+  "two stale header comments corrected (plate lane layout, active list format)"
+ ],
+ "peer_input": {
+  "adopted": [
+   "the exchange entry (their name ll_exchange_cell and their refusal code -3)",
+   "fail-closed refusal when the event log is full",
+   "tests for epoch rollover past 8192 frames and for a change during a hidden span"
+  ],
+  "already_corrected_independently": [
+   "CRC table before initialization",
+   "exponential table entry 0",
+   "normal clamp for direct deposits",
+   "active list comment",
+   "present buffer under rewind"
+  ],
+  "not_adopted": [
+   "packed awake membership",
+   "interval deposit for multi-tick frames",
+   "sparse presentation"
+  ]
+ },
+ "not_done": [
+  "the RFCXML was rendered with xml2rfc 3.35.0: exit status 0, 0 errors, 163 warnings (about line or table width)",
+  "no browser and no physical display took part in the driver verification of this workspace",
+  "no adapter was applied to its target repository; site integration points are unverified against site source",
+  "the growth pipeline of aquariuslab/computer was not run; the worked capsule passed the local contract check only",
+  "the U(32) monad views were not ported; Phase 3 studies the group (Z/2)^3 of depth-slab exchanges"
+ ],
+ "deliverables_sha256": {
+  "spec/draft-lmtlssss-liquidlight-00.md": "a34a4016e91cfc64119c682c02afac724a43f6c7c3fc6917bb14524b5de7078f",
+  "spec/draft-lmtlssss-liquidlight-00.xml": "9782cb48d068d6425371c1f4c40eb0d45593d51d1b495a20f3bb911afdbb3515",
+  "spec/ROLLOUT-MATRIX.md": "a0237e03c6c36dd1f9aff53e86f73f625ad3f445990b1df323998eeae55aa33f",
+  "spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md": "fb8c3e1e3a95a97fa7f47a51d3af0df0b5373412a968aca9ea8847119f6ec5f8",
+  "native/liquidlight_core.h": "bd768720cc332ece2fb1094a3d8b831dbbc7e99e38c3f8ef002453f2c19fc9a7",
+  "native/liquidlight_core.c": "f6127ee29ccd9e73ed76c3dd1a825ea9da185570eab97a86dfe69eee9ca0635e",
+  "native/liquidlight_query.h": "5a4c7fec2744aa169a9aa344618c7b6539fa68451163f914b776de1ac50d9426",
+  "native/liquidlight_tables.h": "689c9674173dca62934125a5000a589559f2db2faba1b97e1b6f9da9baebf9e7",
+  "native/liquidlight_experiment.h": "fb38833abf3d237b1d4817a1b2a48d883ff9c3e595606aa8242dd2413ca7d2f1",
+  "native/liquidlight_experiment.c": "dbd762a139f903404bf5bfeddc086f75ea75a10c722dbb0e8891883a072d5e7c",
+  "native/liquidlight_metal.mm": "8d075bc9456c2cd0a094681b0ccb8f4af33cfc87bf67ad30f85cffb036a6c502",
+  "Makefile": "8bb8ccd3a3acdd7df78b5406bfd2fad44983833cdddfb65a0f9a4e9c678b804b",
+  "wasm/liquidlight_core.wasm": "2441b26f29fb12d325d7cf1a3078bec075e970a46812abd7f97995c517151fd7",
+  "wasm/liquidlight_bench.wasm": "28566d2afbfbb2f5fd2d1c1e2bf331c43d3dde963cac4e2ce49710a13ce7ed8a",
+  "tests/test_core.c": "cb65fd6fb8e553c5f45fb57a30b34ca1245cb4c81aab241a96ebf65b5c4bfffa",
+  "tests/bench_glass_shatter.c": "3921a3ddd555d5527de4650f458268aadc80d0ae67aafd056751f189924d7f87",
+  "tests/bench_glass_shatter.h": "13ad08acbeed80a0aa05b8f26168668e65cc1c1b2df68a5ff4663a6f829b3307",
+  "tests/bench_glass_shatter_wasm.mjs": "7adfb42301859dd19327e49182e9209a6383edf6e7a02ecc6f4f5f8cbd9c1edb",
+  "tests/verify_driver.mjs": "bad659891ac57ed4c14cac00523fd5b4fcf661ff2482bfc62daad401819981ae",
+  "tests/accuracy_study.c": "c36027d0b0ee21cc656adbf6c476900b7ba62488323273e71cb6351fd1048245",
+  "tests/plato_liquidlight_explore.c": "addc0f8cb5ce4fb264ea5fa599769de09429a50ea58694a2f811857124218487",
+  "driver/liquidlight-driver.mjs": "dfa83530dd75a1a9f81a1a4409461fe89da95ef82a366587d5f09c7481bf9d7f",
+  "driver/adapters/shared.mjs": "ed991aa977dfb283a38e7310933f089e577592d3c4831a5385fd5ada6905607f",
+  "driver/adapters/glass.mjs": "222076867dd117257110fa7e11a95d41fd53edb796044f7e19a5d4346cf19a96",
+  "driver/adapters/water.mjs": "1fccd679ab611b46eda99f17222e4c71548c32806f99962216a8a8d7ac1268b1",
+  "driver/adapters/beach.mjs": "8311bfef64ada4a896ec7cc74503bbb5511bf918fe3cd25b446271181268c05e",
+  "driver/adapters/brot.mjs": "b0cbe0930fd614cdae22db95141218db0f25998bc2ec9508178eb66a42ee88ca",
+  "driver/adapters/fluid.mjs": "864dedb2ca7eeb9aff8eb7a61a128a68654c2f437c52fc324808c4b25ca1b418",
+  "driver/adapters/denserender.mjs": "ec6bb7419caa31f12b2fa7775b8c3bd3a22538035756d5e78d531d4417f3fe70",
+  "driver/adapters/jolt.mjs": "0cda8cdafb8a03f8b68ba9aad096ba77d1a98fb4d2b239b4efd59708cfd59c9e",
+  "driver/adapters/site.mjs": "a78157db6d653f9b9e5e8273e9b162483230e353f910a0608f0fc4a48cb228c2",
+  "driver/adapters/aquariuslab-org.mjs": "83bce099833ab02bf545b34f624000a2aaa55d52f086fd14638b280d4546d6d4",
+  "driver/adapters/colony-technology.mjs": "8439aaa339f3589d8960e788bcc48dabb6e1f1f82ec0e006155fdb81a681e353",
+  "driver/adapters/index.mjs": "3ad944b0a06a85eb968e93c38dcae6a52c8f6f74683bb42d4106ce5fbdd64593",
+  "plato/capsules/c95-liquidlight-slab-exchange.contract.json": "a6a3f1184fbb172fda48772c77ab91557bcf73b90649a7c9e10b805a0402fcff",
+  "plato/capsules/c95-liquidlight-slab-exchange.kernel.c": "a4447cf63a4488b10b7247e0b5a295721bf8a896141723c395efab40b1733de4",
+  "plato/capsules/c95-liquidlight-slab-exchange.harness.c": "3fd3c7fb8144055e2f1a2edca15a0ebafe4cc4cc574e4791e0eabbad8bbd6639",
+  "receipts/LIQUIDLIGHT-M6-RECEIPT.json": "2791c4c6ab603437911bcb4a1a6356f7241507e1731dbc4dcddcae0baafe4304",
+  "receipts/LIQUIDLIGHT-ACCURACY.json": "8ab2d6040ad543e9d413bffdc7ca99393f35c4e2a0992ee0b52690a53fcd4dd4",
+  "receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json": "4e3f5217812c035ddcf3a5ded27dbcbe4be967a28083da0b3516c5c8d7bffbbf",
+  "receipts/PLATO-EXPLORATION-RECEIPT.json": "3f70653dda9d98ea6831525285fc7326610067b5196c51aa394dd67f1925530c",
+  "README.md": "89243a1ba25943ef10290c5b91812526c1fc85522d9b532fa027b5d9f8dcc9f4",
+  "driver/demo/index.html": "488c211cd7cefcc1a678e1692b1dbed40fa4034f1ccbaf32636f96fa79ea5004",
+  "receipts/frames/glass-1170x2532-n10000-intact.png": "a4700953fca7de0025650a620a07f1d3839ca20ed188f84c41f6a2379d97f837",
+  "receipts/frames/glass-1170x2532-n10000-shatter.png": "7f0cb8e446afbfb59f7908a2e42f1ccefb130f08d178e9ba3cbdc9eb8e225eee"
+ }
+}

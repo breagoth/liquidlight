@@ -1,0 +1,1 @@
+{"metal_cross_audit": {"api_path": "Metal 4 (MTL4CommandQueue, MTL4CommandBuffer, MTL4ArgumentTable, MTL4Compiler)", "dispatches": 171792, "audited_frames": 270, "frames_with_different_verdict": 0, "gpu_state_mismatch_total": 1685766, "cpu_state_mismatch_total": 1685766}}
