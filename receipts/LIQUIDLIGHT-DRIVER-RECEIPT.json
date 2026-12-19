@@ -3,25 +3,25 @@
  "provenance_tag": "measured",
  "node": "v26.15.0",
  "platform": "darwin-arm64",
- "core_wasm_bytes": 95936,
+ "core_wasm_bytes": 102053,
  "checks": 132,
  "failed": 0,
  "measured": {
-  "mobile_cold_frame_ms_wasm": 277.8,
+  "mobile_cold_frame_ms_wasm": 248.9,
   "mobile_arena_bytes": 219217920,
   "storm": {
-   "notifications": 468,
-   "frames": 43,
+   "notifications": 480,
+   "frames": 44,
    "presents": 34,
-   "idleFrames": 9,
-   "requests": 43,
-   "framesUnwound": 40
+   "idleFrames": 10,
+   "requests": 44,
+   "framesUnwound": 41
   },
   "persist": {
    "lattice": "780x1688",
    "snapshot_bytes": 133890048,
-   "build_ms_wasm": 169.8,
-   "restore_ms_wasm": 53.7
+   "build_ms_wasm": 157.9,
+   "restore_ms_wasm": 55.6
   },
   "denserender": {
    "records": 133941,
@@ -30,16 +30,16 @@
   "site_aquariuslab.org": {
    "lattice": "780x1688",
    "sealed_bytes": 126287872,
-   "stored_bytes": 2423820,
-   "first_load_ms_wasm": 200.7,
-   "restored_load_ms_wasm": 153
+   "stored_bytes": 2452149,
+   "first_load_ms_wasm": 257.4,
+   "restored_load_ms_wasm": 139.5
   },
   "site_colony.technology": {
    "lattice": "780x1688",
    "sealed_bytes": 126287872,
-   "stored_bytes": 2423820,
-   "first_load_ms_wasm": 230.7,
-   "restored_load_ms_wasm": 159.7
+   "stored_bytes": 2452149,
+   "first_load_ms_wasm": 191.8,
+   "restored_load_ms_wasm": 125.4
   },
   "adapters": {
    "targets": [
@@ -62,7 +62,7 @@
    "section": "core",
    "name": "core module has 0 imports",
    "ok": true,
-   "detail": "95936 bytes, 64 exports"
+   "detail": "102053 bytes, 64 exports"
   },
   {
    "section": "core",
@@ -176,25 +176,25 @@
    "section": "contract",
    "name": "event storm: 0 writes outside a frame callback",
    "ok": true,
-   "detail": "468 notifications between frames"
+   "detail": "480 notifications between frames"
   },
   {
    "section": "contract",
    "name": "at most one present per display opportunity",
    "ok": true,
-   "detail": "33 presents in 41 frames"
+   "detail": "33 presents in 42 frames"
   },
   {
    "section": "contract",
    "name": "requests coalesce: at most one callback queued at any time",
    "ok": true,
-   "detail": "41 requests"
+   "detail": "42 requests"
   },
   {
    "section": "contract",
    "name": "fracture released and the world came back to rest",
    "ok": true,
-   "detail": "settled after 38 opportunities, world tick 65"
+   "detail": "settled after 39 opportunities, world tick 65"
   },
   {
    "section": "contract",
@@ -230,7 +230,7 @@
    "section": "contract",
    "name": "rewind() writes nothing outside the callback",
    "ok": true,
-   "detail": "40 frames unwound"
+   "detail": "41 frames unwound"
   },
   {
    "section": "contract",
@@ -626,7 +626,7 @@
    "section": "stage2",
    "name": "denserender: 900 forward frames return every phase to its start",
    "ok": true,
-   "detail": "527 ms for 120546900 particle steps"
+   "detail": "451 ms for 120546900 particle steps"
   },
   {
    "section": "stage2",
@@ -692,7 +692,7 @@
    "section": "site",
    "name": "aquariuslab.org: first load builds, comes to rest and stores the sealed surface",
    "ok": true,
-   "detail": "126287872 bytes sealed, 2423820 bytes stored"
+   "detail": "126287872 bytes sealed, 2452149 bytes stored"
   },
   {
    "section": "site",
@@ -746,7 +746,7 @@
    "section": "site",
    "name": "colony.technology: first load builds, comes to rest and stores the sealed surface",
    "ok": true,
-   "detail": "126287872 bytes sealed, 2423820 bytes stored"
+   "detail": "126287872 bytes sealed, 2452149 bytes stored"
   },
   {
    "section": "site",

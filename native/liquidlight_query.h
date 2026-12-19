@@ -132,11 +132,10 @@ LLQ_FN LlSample llq_observe(LLQ_BUF(LlQueryFrame) fr, LLQ_BUF(ll_u32) cells, LLQ
     ll_u32 steps = 0u, flags = 0u, matter = 0u;
     ll_i32 amb_slab = -1;
     ll_u32 wr = 0u, wg = 0u, wb = 0u;              /* scattering lobe weights                */
-    ll_u32 base = (fr->fine_off + cv * fr->fine_u + cu) * 8u;
-    const ll_u32 stride = fr->fine_u * fr->fine_v * 8u;
+    const ll_u32 base = (fr->fine_off + ((cv * fr->fine_u + cu) << 3)) * 8u;
 
     for (ll_u32 s = 0u; s < 8u; s++) {
-        const ll_u32 o = base + s * stride;
+        const ll_u32 o = base + (s << 3);
         const ll_u32 l7 = cells[o + 7u];
         const ll_u32 regime = (l7 >> 4) & 3u;
         steps++;
@@ -219,7 +218,9 @@ LLQ_FN LlSample llq_observe(LLQ_BUF(LlQueryFrame) fr, LLQ_BUF(ll_u32) cells, LLQ
     ll_u32 dep = 0u, has_dep = 0u;
     if (amb_slab >= 0) {
         const ll_u32 u4 = cu >> fr->lobe_shift, v4 = cv >> fr->lobe_shift;
-        const ll_u32 o = (fr->lobe_off + ((ll_u32)amb_slab * fr->lobe_v + v4) * fr->lobe_u + u4) * 8u;
+        const ll_u32 o = (fr->lobe_shift == 0u
+            ? (fr->lobe_off + (((v4 * fr->lobe_u + u4) << 3) | (ll_u32)amb_slab))
+            : (fr->lobe_off + ((ll_u32)amb_slab * fr->lobe_v + v4) * fr->lobe_u + u4)) * 8u;
         const ll_u32 c0 = cells[o] & 0x7FFFFFu, c2 = cells[o + 2u] & 0x7FFFFFu;
         const ll_u32 calpha = c0 & 255u, csigma = (c2 >> 8) & 255u;
         steps++;

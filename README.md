@@ -34,19 +34,17 @@ are in `receipts/`.
 | Core verification | 105 checks, 0 failed; -O0 and -O3 transcripts byte-identical: yes |
 | Parity of the experiment | -O3 against -O0, wasm32 and Metal 4: 3,288 result slots compared, 0 differ |
 | Exact criteria (steps, isolation audit, sleep ratio, rewind and integrity, negative controls) | true on every backend and lattice |
-| Stage 2 p50 per active observer, cpu-c11-O3 at 1170x2532 | 63.7 / 72.0 / 87.4 / 91.8 / 93.5 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.467, slope +0.0439 |
-| Stage 2 p50 per active observer, cpu-c11-O3 at 3840x2160 | 59.8 / 64.9 / 75.2 / 87.9 / 95.9 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.604, slope +0.0542 |
-| Stage 2 p50 per active observer, wasm32-simd128 at 1170x2532 | 90.8 / 97.5 / 99.8 / 112.9 / 115.3 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.269, slope +0.0270 |
-| Stage 2 p50 per active observer, wasm32-simd128 at 3840x2160 | 74.2 / 80.9 / 92.5 / 102.9 / 112.0 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.510, slope +0.0462 |
-| Stage 2 p50 per active observer, metal4-gpu-query+c11-commit at 1170x2532 | 66.9 / 68.6 / 69.8 / 70.3 / 71.5 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.069, slope +0.0069 |
-| Stage 2 p50 per active observer, metal4-gpu-query+c11-commit at 3840x2160 | 64.0 / 68.1 / 70.3 / 74.2 / 71.5 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.160, slope +0.0134 |
-| Criterion false | C3 on cpu-c11-O3 at 3840x2160 |
-| Charter target not met | Stage 2: bounded O(1) per-active-observer latency independent of N. Measured: cpu-c11-O3 1170x2532 p50 63.7/72.0/87.4/91.8/93.5 ns, ratio 1.467, slope 0.0439; cpu-c11-O3 3840x2160 p50 59.8/64.9/75.2/87.9/95.9 ns, ratio 1.604, slope 0.0542; wasm32-simd128 1170x2532 p50 90.8/97.5/99.8/112.9/115.3 ns, ratio 1.269, slope 0.0270; wasm32-simd128 3840x2160 p50 74.2/80.9/92.5/102.9/112.0 ns, ratio 1.510, slope 0.0462; metal4-gpu-query+c11-commit 1170x2532 p50 66.9/68.6/69.8/70.3/71.5 ns, ratio 1.069, slope 0.0069; metal4-gpu-query+c11-commit 3840x2160 p50 64.0/68.1/70.3/74.2/71.5 ns, ratio 1.160, slope 0.0134 |
-| Charter target not met | 224-byte seal commit in 333 ns (charter figure). Measured: 6968.8 ns to 13927.2 ns per commit on -O3, wasm32 and Metal runs |
+| Stage 2 p50 per active observer, cpu-c11-O3 at 1170x2532 | 52.2 / 56.6 / 61.8 / 64.0 / 64.2 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.229, slope +0.0232 |
+| Stage 2 p50 per active observer, cpu-c11-O3 at 3840x2160 | 50.5 / 55.4 / 60.5 / 64.2 / 65.9 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.304, slope +0.0295 |
+| Stage 2 p50 per active observer, wasm32-simd128 at 1170x2532 | 63.1 / 69.2 / 75.9 / 80.4 / 80.5 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.275, slope +0.0277 |
+| Stage 2 p50 per active observer, wasm32-simd128 at 3840x2160 | 60.0 / 67.0 / 74.2 / 80.0 / 82.3 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.370, slope +0.0350 |
+| Stage 2 p50 per active observer, metal4-gpu-query+c11-commit at 1170x2532 | 66.2 / 66.9 / 67.6 / 72.3 / 72.5 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.096, slope +0.0113 |
+| Stage 2 p50 per active observer, metal4-gpu-query+c11-commit at 3840x2160 | 62.7 / 65.7 / 67.9 / 69.3 / 70.1 ns for 10^2 / 10^3 / 10^4 / 10^5 / 10^6 entities; ratio 1.117, slope +0.0120 |
+| Charter target not met | 224-byte seal commit in 333 ns (charter figure). Measured: 6742.2 ns to 8214.7 ns per commit on -O3, wasm32 and Metal runs |
 | Driver verification (recording host under node) | driver verification: 132 checks, 0 failed; adapters executed here against the real core; no target repository was changed, built or deployed |
 | Exploration | 357 candidates, 53 survivors, 304 rejected; planted false claims rejected 4 of 4; planted true claims survived 3 of 3; -O0 and -O3 outputs byte-identical: true; survivors are empirical, not proofs |
 
-Phase 1 status as recorded: exact criteria C1, C2, C6, C7, C8 true on every backend and lattice; parity equal on every slot; timing criteria false on 1 of 8 backend-lattice cells; 2 charter target(s) not met.
+Phase 1 status as recorded: exact criteria C1, C2, C6, C7, C8 true on every backend and lattice; parity equal on every slot; timing criteria false on 0 of 8 backend-lattice cells; 1 charter target(s) not met.
 <!-- README:STATUS:END -->
 
 ## Layout

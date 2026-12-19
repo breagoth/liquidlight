@@ -7,12 +7,12 @@
  "transcript_sha256": "55b95be51c71223df7924cc9cb420069e3fdeed451c34e15dcbcb0feda194788",
  "sources_sha256": {
   "tests/plato_liquidlight_explore.c": "addc0f8cb5ce4fb264ea5fa599769de09429a50ea58694a2f811857124218487",
-  "native/liquidlight_core.c": "f6127ee29ccd9e73ed76c3dd1a825ea9da185570eab97a86dfe69eee9ca0635e",
+  "native/liquidlight_core.c": "ecae5c7b8244fed4e02d019f3ddbb1b2576103edcf4c5a79a8992b41400158c4",
   "native/liquidlight_core.h": "bd768720cc332ece2fb1094a3d8b831dbbc7e99e38c3f8ef002453f2c19fc9a7",
-  "native/liquidlight_query.h": "5a4c7fec2744aa169a9aa344618c7b6539fa68451163f914b776de1ac50d9426",
+  "native/liquidlight_query.h": "3f7adb4b7c128465413a7d0c64542b47d8d2fba6b26decab692f03d3daf5b4b1",
   "native/liquidlight_tables.h": "689c9674173dca62934125a5000a589559f2db2faba1b97e1b6f9da9baebf9e7",
-  "build/plato_liquidlight_explore_o3": "9810ebf715783d0958fcdcf21e4997cfe2f3e2eeeca636aaf176377e4fb69291",
-  "build/plato_liquidlight_explore_o0": "bcda525d0ec7b8ac41b866b60184a458855897758741af374098a6731dd37e07",
+  "build/plato_liquidlight_explore_o3": "e313e3b67f1bead538e84eba0fe72a70d7ecdac7552a0c6fea3e9d787e018ee1",
+  "build/plato_liquidlight_explore_o0": "77faf5fcb5a294fcef711b3dec38e36326ac846e73d811fe866b4335fc32e3bc",
   "plato/capsules/c95-liquidlight-slab-exchange.kernel.c": "a4447cf63a4488b10b7247e0b5a295721bf8a896141723c395efab40b1733de4",
   "plato/capsules/c95-liquidlight-slab-exchange.harness.c": "3fd3c7fb8144055e2f1a2edca15a0ebafe4cc4cc574e4791e0eabbad8bbd6639",
   "plato/capsules/c95-liquidlight-slab-exchange.contract.json": "a6a3f1184fbb172fda48772c77ab91557bcf73b90649a7c9e10b805a0402fcff"
@@ -33,7 +33,7 @@
   "harness_bytes": 4183,
   "contract_errors": [],
   "measured_line": "llx columns=20000 views=7 max_units_below_real=5.269 max_view_units=4 max_code_quanta=1 emissive_refused=1999/2000 PASS",
-  "harness_seconds": 0.204,
+  "harness_seconds": 0.484,
   "pass": true,
   "not_run": "crystalline-growth.mjs --grow (needs engine/dist and the crystal state, absent from refs/)"
  },

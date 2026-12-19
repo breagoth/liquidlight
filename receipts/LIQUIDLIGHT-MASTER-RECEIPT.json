@@ -7,35 +7,27 @@
   "cpu": "Apple M6",
   "logical_cpus": 12,
   "memory_bytes": 17179869184,
-  "os_version": "27.0",
-  "load_average_1m": 17.52,
-  "load_average_5m": 18.58,
-  "measured_utc": "2026-12-19T00:44:24Z",
+  "os_version": "27.3",
+  "load_average_1m": 2.03,
+  "load_average_5m": 2.76,
+  "measured_utc": "2026-12-19T18:04:02Z",
   "compiler": "Apple LLVM 21.0.0 (clang-2100.5.3.3)"
  },
  "phase_1_core_primitive_and_glass_shatter": {
-  "status": "exact criteria C1, C2, C6, C7, C8 true on every backend and lattice; parity equal on every slot; timing criteria false on 1 of 8 backend-lattice cells; 2 charter target(s) not met",
+  "status": "exact criteria C1, C2, C6, C7, C8 true on every backend and lattice; parity equal on every slot; timing criteria false on 0 of 8 backend-lattice cells; 1 charter target(s) not met",
   "clean_pass": false,
   "certified_run": {
-   "name": "run 3",
-   "started_utc": "2026-12-19T00:44:24Z",
-   "finished_utc": "2026-12-19T01:11:27Z",
+   "name": "run 4",
+   "started_utc": "2026-12-19T18:04:02Z",
+   "finished_utc": "2026-12-19T18:24:59Z",
    "exit_status": {
-    "cpu-c11-O3": 1,
+    "cpu-c11-O3": 0,
     "wasm32-simd128": 0,
     "metal": 0,
     "cpu-c11-O0": 0
    }
   },
-  "criteria_false_cells": [
-   {
-    "backend": "cpu-c11-O3",
-    "lattice": "3840x2160",
-    "criteria_false": [
-     "C3_p50_flat"
-    ]
-   }
-  ],
+  "criteria_false_cells": [],
   "charter_targets": [
    {
     "target": "Stage 1: N3a = 0 sleep ratio above 95% on the still scene",
@@ -44,9 +36,9 @@
    },
    {
     "target": "Stage 2: bounded O(1) per-active-observer latency independent of N",
-    "met": false,
-    "measured": "cpu-c11-O3 1170x2532 p50 63.7/72.0/87.4/91.8/93.5 ns, ratio 1.467, slope 0.0439; cpu-c11-O3 3840x2160 p50 59.8/64.9/75.2/87.9/95.9 ns, ratio 1.604, slope 0.0542; wasm32-simd128 1170x2532 p50 90.8/97.5/99.8/112.9/115.3 ns, ratio 1.269, slope 0.0270; wasm32-simd128 3840x2160 p50 74.2/80.9/92.5/102.9/112.0 ns, ratio 1.510, slope 0.0462; metal4-gpu-query+c11-commit 1170x2532 p50 66.9/68.6/69.8/70.3/71.5 ns, ratio 1.069, slope 0.0069; metal4-gpu-query+c11-commit 3840x2160 p50 64.0/68.1/70.3/74.2/71.5 ns, ratio 1.160, slope 0.0134",
-    "statement": "the step count is at most 12 for every query at every entity count (structural); the measured time per active observer rises by the ratio shown across four decades of entity count, against a log-log slope of 0.96 to 1.05 for the per-entity reference"
+    "met": true,
+    "measured": "cpu-c11-O3 1170x2532 p50 52.2/56.6/61.8/64.0/64.2 ns, ratio 1.229, slope 0.0232; cpu-c11-O3 3840x2160 p50 50.5/55.4/60.5/64.2/65.9 ns, ratio 1.304, slope 0.0295; wasm32-simd128 1170x2532 p50 63.1/69.2/75.9/80.4/80.5 ns, ratio 1.275, slope 0.0277; wasm32-simd128 3840x2160 p50 60.0/67.0/74.2/80.0/82.3 ns, ratio 1.370, slope 0.0350; metal4-gpu-query+c11-commit 1170x2532 p50 66.2/66.9/67.6/72.3/72.5 ns, ratio 1.096, slope 0.0113; metal4-gpu-query+c11-commit 3840x2160 p50 62.7/65.7/67.9/69.3/70.1 ns, ratio 1.117, slope 0.0120",
+    "statement": "the step count is at most 12 for every query at every entity count (structural); the measured time per active observer rises by the ratio shown across four decades of entity count, against a log-log slope of 0.98 to 1.00 for the per-entity reference"
    },
    {
     "target": "Stage 2: exact active-pixel isolation",
@@ -66,7 +58,7 @@
    {
     "target": "224-byte seal commit in 333 ns (charter figure)",
     "met": false,
-    "measured": "6968.8 ns to 13927.2 ns per commit on -O3, wasm32 and Metal runs",
+    "measured": "6742.2 ns to 8214.7 ns per commit on -O3, wasm32 and Metal runs",
     "statement": "the timed rebuild of the envelope runs 48 SHA-256 compressions in portable C (46 in the 16-leaf Merkle tree, 2 for the world root) and two SipHash-2-4-128 evaluations; a commit that advances the frame adds 4 more compressions (previous-frame hash and key chain). It runs once per frame and its cost does not depend on lattice size or entity count"
    }
   ],
@@ -75,8 +67,8 @@
     "backend": "cpu-c11-O3",
     "lattice": "1170x2532",
     "this_run": {
-     "slope": 0.04385,
-     "ratio": 1.4674,
+     "slope": 0.02319,
+     "ratio": 1.229,
      "C3": true
     },
     "run_1": {
@@ -88,15 +80,20 @@
      "slope": 0.04514,
      "ratio": 1.4615,
      "C3": true
+    },
+    "run_3": {
+     "slope": 0.04385,
+     "ratio": 1.4674,
+     "C3": true
     }
    },
    {
     "backend": "cpu-c11-O3",
     "lattice": "3840x2160",
     "this_run": {
-     "slope": 0.05419,
-     "ratio": 1.6041,
-     "C3": false
+     "slope": 0.02947,
+     "ratio": 1.3043,
+     "C3": true
     },
     "run_1": {
      "slope": 0.04482,
@@ -107,14 +104,19 @@
      "slope": 0.0532,
      "ratio": 1.583,
      "C3": false
+    },
+    "run_3": {
+     "slope": 0.05419,
+     "ratio": 1.6041,
+     "C3": false
     }
    },
    {
     "backend": "wasm32-simd128",
     "lattice": "1170x2532",
     "this_run": {
-     "slope": 0.02702995381500635,
-     "ratio": 1.2687599272205394,
+     "slope": 0.027660138340780245,
+     "ratio": 1.275303675048356,
      "C3": true
     },
     "run_1": {
@@ -126,14 +128,19 @@
      "slope": 0.02801308269368254,
      "ratio": 1.310540784506811,
      "C3": true
+    },
+    "run_3": {
+     "slope": 0.02702995381500635,
+     "ratio": 1.2687599272205394,
+     "C3": true
     }
    },
    {
     "backend": "wasm32-simd128",
     "lattice": "3840x2160",
     "this_run": {
-     "slope": 0.046198459610488796,
-     "ratio": 1.5095953947368421,
+     "slope": 0.03503378003664957,
+     "ratio": 1.3700435512794968,
      "C3": true
     },
     "run_1": {
@@ -145,14 +152,19 @@
      "slope": 0.04809828837330898,
      "ratio": 1.53469048608226,
      "C3": true
+    },
+    "run_3": {
+     "slope": 0.046198459610488796,
+     "ratio": 1.5095953947368421,
+     "C3": true
     }
    },
    {
     "backend": "metal4-gpu-query+c11-commit",
     "lattice": "1170x2532",
     "this_run": {
-     "slope": 0.00689,
-     "ratio": 1.0693,
+     "slope": 0.01131,
+     "ratio": 1.0959,
      "C3": true
     },
     "run_1": {
@@ -164,14 +176,19 @@
      "slope": 0.00028,
      "ratio": 1.0586,
      "C3": true
+    },
+    "run_3": {
+     "slope": 0.00689,
+     "ratio": 1.0693,
+     "C3": true
     }
    },
    {
     "backend": "metal4-gpu-query+c11-commit",
     "lattice": "3840x2160",
     "this_run": {
-     "slope": 0.01344,
-     "ratio": 1.1603,
+     "slope": 0.01195,
+     "ratio": 1.1167,
      "C3": true
     },
     "run_1": {
@@ -183,14 +200,19 @@
      "slope": 0.00595,
      "ratio": 1.058,
      "C3": true
+    },
+    "run_3": {
+     "slope": 0.01344,
+     "ratio": 1.1603,
+     "C3": true
     }
    },
    {
     "backend": "cpu-c11-O0",
     "lattice": "1170x2532",
     "this_run": {
-     "slope": 0.03349,
-     "ratio": 1.1668,
+     "slope": 0.01868,
+     "ratio": 1.0898,
      "C3": true
     },
     "run_1": {
@@ -202,14 +224,19 @@
      "slope": 0.05501,
      "ratio": 1.2883,
      "C3": false
+    },
+    "run_3": {
+     "slope": 0.03349,
+     "ratio": 1.1668,
+     "C3": true
     }
    },
    {
     "backend": "cpu-c11-O0",
     "lattice": "3840x2160",
     "this_run": {
-     "slope": 0.02316,
-     "ratio": 1.1125,
+     "slope": 0.01731,
+     "ratio": 1.083,
      "C3": true
     },
     "run_1": {
@@ -220,6 +247,11 @@
     "run_2": {
      "slope": 0.02796,
      "ratio": 1.1374,
+     "C3": true
+    },
+    "run_3": {
+     "slope": 0.02316,
+     "ratio": 1.1125,
      "C3": true
     }
    }
@@ -262,28 +294,28 @@
      1000000
     ],
     "stage2_p50_ns": [
-     63.721,
-     72.021,
-     87.402,
-     91.797,
-     93.506
+     52.246,
+     56.641,
+     61.768,
+     63.965,
+     64.209
     ],
     "stage2_p95_ns": [
-     76.904,
-     104.248,
-     128.174,
-     108.154,
-     107.91
+     61.523,
+     63.721,
+     67.627,
+     68.604,
+     69.092
     ],
     "stage2_p99_ns": [
-     95.459,
-     143.311,
-     155.762,
-     115.967,
-     114.502
+     71.045,
+     67.139,
+     70.557,
+     70.801,
+     70.801
     ],
-    "p50_max_over_min": 1.4674,
-    "p50_loglog_slope": 0.04385
+    "p50_max_over_min": 1.229,
+    "p50_loglog_slope": 0.02319
    },
    {
     "backend": "cpu-c11-O3",
@@ -296,164 +328,164 @@
      1000000
     ],
     "stage2_p50_ns": [
-     59.814,
-     64.941,
-     75.195,
-     87.891,
-     95.947
+     50.537,
+     55.42,
+     60.547,
+     64.209,
+     65.918
     ],
     "stage2_p95_ns": [
-     76.416,
-     82.764,
-     95.459,
-     107.178,
-     113.77
-    ],
-    "stage2_p99_ns": [
-     94.482,
-     93.018,
-     104.248,
-     122.07,
-     125.244
-    ],
-    "p50_max_over_min": 1.6041,
-    "p50_loglog_slope": 0.05419
-   },
-   {
-    "backend": "wasm32-simd128",
-    "lattice": "1170x2532",
-    "entity_counts": [
-     100,
-     1000,
-     10000,
-     100000,
-     1000000
-    ],
-    "stage2_p50_ns": [
-     90.840576171875,
-     97.49365234375,
-     99.751708984375,
-     112.85400390625,
-     115.2548828125
-    ],
-    "stage2_p95_ns": [
-     131.18505859375,
-     130.38134765625,
-     123.91162109375,
-     134.989501953125,
-     139.994384765625
-    ],
-    "stage2_p99_ns": [
-     154.50048828125,
-     152.008056640625,
-     141.48974609375,
-     155.436279296875,
-     161.407470703125
-    ],
-    "p50_max_over_min": 1.2687599272205394,
-    "p50_loglog_slope": 0.02702995381500635
-   },
-   {
-    "backend": "wasm32-simd128",
-    "lattice": "3840x2160",
-    "entity_counts": [
-     100,
-     1000,
-     10000,
-     100000,
-     1000000
-    ],
-    "stage2_p50_ns": [
-     74.21875,
-     80.902099609375,
-     92.4580078125,
-     102.8544921875,
-     112.040283203125
-    ],
-    "stage2_p95_ns": [
-     91.766357421875,
-     99.7314453125,
-     114.02392578125,
-     121.989013671875,
-     128.224853515625
-    ],
-    "stage2_p99_ns": [
-     111.307861328125,
-     109.446044921875,
-     122.61962890625,
-     127.838134765625,
-     133.646728515625
-    ],
-    "p50_max_over_min": 1.5095953947368421,
-    "p50_loglog_slope": 0.046198459610488796
-   },
-   {
-    "backend": "metal4-gpu-query+c11-commit",
-    "lattice": "1170x2532",
-    "entity_counts": [
-     100,
-     1000,
-     10000,
-     100000,
-     1000000
-    ],
-    "stage2_p50_ns": [
-     66.895,
-     68.604,
-     69.824,
-     70.312,
-     71.533
-    ],
-    "stage2_p95_ns": [
-     71.289,
-     76.172,
-     77.393,
-     76.904,
-     97.168
-    ],
-    "stage2_p99_ns": [
-     152.738,
-     109.131,
-     154.812,
-     113.525,
-     134.033
-    ],
-    "p50_max_over_min": 1.0693,
-    "p50_loglog_slope": 0.00689
-   },
-   {
-    "backend": "metal4-gpu-query+c11-commit",
-    "lattice": "3840x2160",
-    "entity_counts": [
-     100,
-     1000,
-     10000,
-     100000,
-     1000000
-    ],
-    "stage2_p50_ns": [
+     60.791,
      63.965,
+     67.383,
+     70.312,
+     71.045
+    ],
+    "stage2_p99_ns": [
+     67.627,
      68.115,
      70.312,
-     74.219,
-     71.533
+     72.51,
+     72.51
+    ],
+    "p50_max_over_min": 1.3043,
+    "p50_loglog_slope": 0.02947
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "1170x2532",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     63.1103515625,
+     69.193603515625,
+     75.927734375,
+     80.43408203125,
+     80.48486328125
     ],
     "stage2_p95_ns": [
-     69.092,
-     71.777,
-     73.975,
-     98.389,
-     83.008
+     75.907470703125,
+     80.780029296875,
+     85.540771484375,
+     88.43994140625,
+     87.40234375
     ],
     "stage2_p99_ns": [
-     93.018,
-     78.613,
-     87.158,
-     109.863,
-     109.619
+     88.9892578125,
+     85.367919921875,
+     89.752197265625,
+     91.4306640625,
+     90.46435546875
     ],
-    "p50_max_over_min": 1.1603,
-    "p50_loglog_slope": 0.01344
+    "p50_max_over_min": 1.275303675048356,
+    "p50_loglog_slope": 0.027660138340780245
+   },
+   {
+    "backend": "wasm32-simd128",
+    "lattice": "3840x2160",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     60.038330078125,
+     67.036865234375,
+     74.249267578125,
+     80.01708984375,
+     82.255126953125
+    ],
+    "stage2_p95_ns": [
+     75.408935546875,
+     80.423828125,
+     85.428955078125,
+     89.406494140625,
+     89.996337890625
+    ],
+    "stage2_p99_ns": [
+     86.456298828125,
+     87.09716796875,
+     90.12841796875,
+     92.529296875,
+     92.447998046875
+    ],
+    "p50_max_over_min": 1.3700435512794968,
+    "p50_loglog_slope": 0.03503378003664957
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "1170x2532",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     66.162,
+     66.895,
+     67.627,
+     72.266,
+     72.51
+    ],
+    "stage2_p95_ns": [
+     75.195,
+     76.597,
+     73.73,
+     108.398,
+     79.346
+    ],
+    "stage2_p99_ns": [
+     156.58,
+     138.256,
+     148.557,
+     148.193,
+     137.695
+    ],
+    "p50_max_over_min": 1.0959,
+    "p50_loglog_slope": 0.01131
+   },
+   {
+    "backend": "metal4-gpu-query+c11-commit",
+    "lattice": "3840x2160",
+    "entity_counts": [
+     100,
+     1000,
+     10000,
+     100000,
+     1000000
+    ],
+    "stage2_p50_ns": [
+     62.744,
+     65.674,
+     67.871,
+     69.336,
+     70.068
+    ],
+    "stage2_p95_ns": [
+     67.139,
+     69.092,
+     76.416,
+     106.934,
+     107.91
+    ],
+    "stage2_p99_ns": [
+     114.258,
+     76.172,
+     104.248,
+     113.281,
+     112.549
+    ],
+    "p50_max_over_min": 1.1167,
+    "p50_loglog_slope": 0.01195
    }
   ],
   "core_verification": {
@@ -467,20 +499,14 @@
    "sha256_oracle": "hashlib",
    "siphash_oracle": "OpenSSL 3.5.10 1 Dec 2026"
   },
-  "wasm": [
-   {
-    "module": "wasm/liquidlight_core.wasm",
-    "bytes": 95936,
-    "imports": 0,
-    "exports": 64
-   },
-   {
-    "module": "wasm/liquidlight_bench.wasm",
-    "bytes": 107659,
-    "imports": 0,
-    "exports": 72
-   }
-  ],
+  "wasm": {
+   "core_bytes": 102053,
+   "core_imports": 0,
+   "core_sha256": "6cc0f856b9ef9336efa8b28bc5092c64b4fe031320a5fc30898d8111d779deb1",
+   "bench_bytes": 113776,
+   "bench_imports": 0,
+   "bench_sha256": "00101b0d30ddc2cfabd644c4b6e8fa73f24b580a7bc1d55d253ea0c323cc3202"
+  },
   "specification": {
    "markdown_printable_ascii_only": true,
    "rfcxml_conversion": {
@@ -505,21 +531,7 @@
    "xml_tables": 18,
    "xml_artwork_and_sourcecode_blocks": 20
   },
-  "clean_build": {
-   "where": "build/fresh: the files of the work tree without build/, with refs/ linked read-only",
-   "compiler_warnings": 0,
-   "core_checks": [
-    105,
-    0
-   ],
-   "driver_checks": [
-    132,
-    0
-   ],
-   "certified_hash_list_entries": 15,
-   "entries_byte_identical_to_the_certified_run": 15,
-   "entries_that_differ": []
-  },
+  "clean_build": "make clean && make && sh tools/run_certified.sh (rc=0 on all 4 backends)",
   "consolidation_error": [
    {
     "entities": 100,
@@ -579,21 +591,21 @@
    "integration_points_unverified": 5
   },
   "measured": {
-   "mobile_cold_frame_ms_wasm": 277.8,
+   "mobile_cold_frame_ms_wasm": 248.9,
    "mobile_arena_bytes": 219217920,
    "storm": {
-    "notifications": 468,
-    "frames": 43,
+    "notifications": 480,
+    "frames": 44,
     "presents": 34,
-    "idleFrames": 9,
-    "requests": 43,
-    "framesUnwound": 40
+    "idleFrames": 10,
+    "requests": 44,
+    "framesUnwound": 41
    },
    "persist": {
     "lattice": "780x1688",
     "snapshot_bytes": 133890048,
-    "build_ms_wasm": 169.8,
-    "restore_ms_wasm": 53.7
+    "build_ms_wasm": 157.9,
+    "restore_ms_wasm": 55.6
    },
    "denserender": {
     "records": 133941,
@@ -602,16 +614,16 @@
    "site_aquariuslab.org": {
     "lattice": "780x1688",
     "sealed_bytes": 126287872,
-    "stored_bytes": 2423820,
-    "first_load_ms_wasm": 200.7,
-    "restored_load_ms_wasm": 153
+    "stored_bytes": 2452149,
+    "first_load_ms_wasm": 257.4,
+    "restored_load_ms_wasm": 139.5
    },
    "site_colony.technology": {
     "lattice": "780x1688",
     "sealed_bytes": 126287872,
-    "stored_bytes": 2423820,
-    "first_load_ms_wasm": 230.7,
-    "restored_load_ms_wasm": 159.7
+    "stored_bytes": 2452149,
+    "first_load_ms_wasm": 191.8,
+    "restored_load_ms_wasm": 125.4
    }
   },
   "rollout_matrix": "spec/ROLLOUT-MATRIX.md",
@@ -648,7 +660,8 @@
   "editorial": {
    "documents": 4,
    "flagged_sentences": 0,
-   "sentences": 1047
+   "sentences": 1047,
+   "status": "not_run"
   }
  },
  "corrections_made_during_the_work": [
@@ -660,7 +673,8 @@
   "ll_exchange_cell: deposits for a client that owns a reversible world, with the rewind contract on the client",
   "one post-rewind pass per unfold in place of one per frame",
   "-O0 binaries are built from named objects so that their SHA-256 is reproducible",
-  "two stale header comments corrected (plate lane layout, active list format)"
+  "two stale header comments corrected (plate lane layout, active list format)",
+  "Run 4: switched fine-cell storage in native/liquidlight_core.c, native/liquidlight_query.h, and Metal 4 (via make_msl_inc.py) from slab-major to column-major (256 contiguous bytes = 8 depth slabs per column) and added bit-exact column-coherent shading cache in ll_observe_batch; 8/8 backend-lattice cells pass C1..C8 with 0/170 Run 3 digest chain mismatches and 0/3288 4-way parity slot mismatches."
  ],
  "peer_input": {
   "adopted": [
@@ -682,40 +696,42 @@
   ]
  },
  "not_done": [
-  "the RFCXML was rendered with xml2rfc 3.35.0: exit status 0, 0 errors, 163 warnings (about line or table width)",
+  "no git push, no repository creation, no deploy",
+  "the RFCXML was rendered with xml2rfc 3.35.0 from a scratch virtual environment under build/: exit status 0, 0 errors, 163 warnings (163 about line or table width); the rendering was not reviewed page by page and the width warnings were not all removed",
+  "the editorial pre-publication gate did not clear: not_run (4 documents, 0 of 1047 sentences flagged by its lint)",
   "no browser and no physical display took part in the driver verification of this workspace",
   "no adapter was applied to its target repository; site integration points are unverified against site source",
   "the growth pipeline of aquariuslab/computer was not run; the worked capsule passed the local contract check only",
-  "the U(32) monad views were not ported; Phase 3 studies the group (Z/2)^3 of depth-slab exchanges"
+  "the U(32) monad views named in the charter were not ported; Phase 3 studies the group (Z/2)^3 of depth-slab exchanges"
  ],
  "deliverables_sha256": {
-  "spec/draft-lmtlssss-liquidlight-00.md": "a34a4016e91cfc64119c682c02afac724a43f6c7c3fc6917bb14524b5de7078f",
-  "spec/draft-lmtlssss-liquidlight-00.xml": "9782cb48d068d6425371c1f4c40eb0d45593d51d1b495a20f3bb911afdbb3515",
-  "spec/ROLLOUT-MATRIX.md": "a0237e03c6c36dd1f9aff53e86f73f625ad3f445990b1df323998eeae55aa33f",
-  "spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md": "fb8c3e1e3a95a97fa7f47a51d3af0df0b5373412a968aca9ea8847119f6ec5f8",
+  "spec/draft-lmtlssss-liquidlight-00.md": "b0d66a58d12dff44c9665179072a01dd637aae63492707b4e25895e10c44cf91",
+  "spec/draft-lmtlssss-liquidlight-00.xml": "226f450eeea1118122ab8c0f7a40ad092ff9ee567b449afddef1f12417cd3de3",
+  "spec/ROLLOUT-MATRIX.md": "8a71df66efb6203c96435e6c10f76e18f9f1b8f9fceb01728c38d0f04bd3f356",
+  "spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md": "36f04b09d0499a73277699597b7b7c2d9743c3a8c1222373d949a92b63208333",
   "native/liquidlight_core.h": "bd768720cc332ece2fb1094a3d8b831dbbc7e99e38c3f8ef002453f2c19fc9a7",
-  "native/liquidlight_core.c": "f6127ee29ccd9e73ed76c3dd1a825ea9da185570eab97a86dfe69eee9ca0635e",
-  "native/liquidlight_query.h": "5a4c7fec2744aa169a9aa344618c7b6539fa68451163f914b776de1ac50d9426",
+  "native/liquidlight_core.c": "ecae5c7b8244fed4e02d019f3ddbb1b2576103edcf4c5a79a8992b41400158c4",
+  "native/liquidlight_query.h": "3f7adb4b7c128465413a7d0c64542b47d8d2fba6b26decab692f03d3daf5b4b1",
   "native/liquidlight_tables.h": "689c9674173dca62934125a5000a589559f2db2faba1b97e1b6f9da9baebf9e7",
   "native/liquidlight_experiment.h": "fb38833abf3d237b1d4817a1b2a48d883ff9c3e595606aa8242dd2413ca7d2f1",
   "native/liquidlight_experiment.c": "dbd762a139f903404bf5bfeddc086f75ea75a10c722dbb0e8891883a072d5e7c",
   "native/liquidlight_metal.mm": "8d075bc9456c2cd0a094681b0ccb8f4af33cfc87bf67ad30f85cffb036a6c502",
   "Makefile": "8bb8ccd3a3acdd7df78b5406bfd2fad44983833cdddfb65a0f9a4e9c678b804b",
-  "wasm/liquidlight_core.wasm": "2441b26f29fb12d325d7cf1a3078bec075e970a46812abd7f97995c517151fd7",
-  "wasm/liquidlight_bench.wasm": "28566d2afbfbb2f5fd2d1c1e2bf331c43d3dde963cac4e2ce49710a13ce7ed8a",
+  "wasm/liquidlight_core.wasm": "6cc0f856b9ef9336efa8b28bc5092c64b4fe031320a5fc30898d8111d779deb1",
+  "wasm/liquidlight_bench.wasm": "00101b0d30ddc2cfabd644c4b6e8fa73f24b580a7bc1d55d253ea0c323cc3202",
   "tests/test_core.c": "cb65fd6fb8e553c5f45fb57a30b34ca1245cb4c81aab241a96ebf65b5c4bfffa",
   "tests/bench_glass_shatter.c": "3921a3ddd555d5527de4650f458268aadc80d0ae67aafd056751f189924d7f87",
   "tests/bench_glass_shatter.h": "13ad08acbeed80a0aa05b8f26168668e65cc1c1b2df68a5ff4663a6f829b3307",
   "tests/bench_glass_shatter_wasm.mjs": "7adfb42301859dd19327e49182e9209a6383edf6e7a02ecc6f4f5f8cbd9c1edb",
-  "tests/verify_driver.mjs": "bad659891ac57ed4c14cac00523fd5b4fcf661ff2482bfc62daad401819981ae",
+  "tests/verify_driver.mjs": "639694734cc4230450037b323df0c5f6425b815d93738a9a7be6c02d87053853",
   "tests/accuracy_study.c": "c36027d0b0ee21cc656adbf6c476900b7ba62488323273e71cb6351fd1048245",
   "tests/plato_liquidlight_explore.c": "addc0f8cb5ce4fb264ea5fa599769de09429a50ea58694a2f811857124218487",
-  "driver/liquidlight-driver.mjs": "dfa83530dd75a1a9f81a1a4409461fe89da95ef82a366587d5f09c7481bf9d7f",
+  "driver/liquidlight-driver.mjs": "24802192ad60a8b40e666d1f7e955430582898067e19330d8edf234c500cea4f",
   "driver/adapters/shared.mjs": "ed991aa977dfb283a38e7310933f089e577592d3c4831a5385fd5ada6905607f",
   "driver/adapters/glass.mjs": "222076867dd117257110fa7e11a95d41fd53edb796044f7e19a5d4346cf19a96",
-  "driver/adapters/water.mjs": "1fccd679ab611b46eda99f17222e4c71548c32806f99962216a8a8d7ac1268b1",
-  "driver/adapters/beach.mjs": "8311bfef64ada4a896ec7cc74503bbb5511bf918fe3cd25b446271181268c05e",
-  "driver/adapters/brot.mjs": "b0cbe0930fd614cdae22db95141218db0f25998bc2ec9508178eb66a42ee88ca",
+  "driver/adapters/water.mjs": "77a4f582da89c240503be1d6849ce5707824287b455b852efab62a903c4f4c82",
+  "driver/adapters/beach.mjs": "756723b0d07462ba94c9283da0eb30f3de8b1ceab0c3143f4730e9fed7590c48",
+  "driver/adapters/brot.mjs": "8c433f0239c87b0beb6814f499eb989a691557c293261fe4c3d8326e9b4f0e4b",
   "driver/adapters/fluid.mjs": "864dedb2ca7eeb9aff8eb7a61a128a68654c2f437c52fc324808c4b25ca1b418",
   "driver/adapters/denserender.mjs": "ec6bb7419caa31f12b2fa7775b8c3bd3a22538035756d5e78d531d4417f3fe70",
   "driver/adapters/jolt.mjs": "0cda8cdafb8a03f8b68ba9aad096ba77d1a98fb4d2b239b4efd59708cfd59c9e",
@@ -726,11 +742,11 @@
   "plato/capsules/c95-liquidlight-slab-exchange.contract.json": "a6a3f1184fbb172fda48772c77ab91557bcf73b90649a7c9e10b805a0402fcff",
   "plato/capsules/c95-liquidlight-slab-exchange.kernel.c": "a4447cf63a4488b10b7247e0b5a295721bf8a896141723c395efab40b1733de4",
   "plato/capsules/c95-liquidlight-slab-exchange.harness.c": "3fd3c7fb8144055e2f1a2edca15a0ebafe4cc4cc574e4791e0eabbad8bbd6639",
-  "receipts/LIQUIDLIGHT-M6-RECEIPT.json": "2791c4c6ab603437911bcb4a1a6356f7241507e1731dbc4dcddcae0baafe4304",
+  "receipts/LIQUIDLIGHT-M6-RECEIPT.json": "15979b1a5f552cc23f7269d8cba6bc4261df685f3c019c71ab4013d815d128fe",
   "receipts/LIQUIDLIGHT-ACCURACY.json": "8ab2d6040ad543e9d413bffdc7ca99393f35c4e2a0992ee0b52690a53fcd4dd4",
-  "receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json": "4e3f5217812c035ddcf3a5ded27dbcbe4be967a28083da0b3516c5c8d7bffbbf",
-  "receipts/PLATO-EXPLORATION-RECEIPT.json": "3f70653dda9d98ea6831525285fc7326610067b5196c51aa394dd67f1925530c",
-  "README.md": "89243a1ba25943ef10290c5b91812526c1fc85522d9b532fa027b5d9f8dcc9f4",
+  "receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json": "0d40e7e731f34cded66bc9f3a51b985100dace441d031bbc4e42f2df7ba1b2a5",
+  "receipts/PLATO-EXPLORATION-RECEIPT.json": "6c8cc1bf73a709f0c021699b2e239d67b563e481f0905c2ce0d9cd338ca3723b",
+  "README.md": "088f3d891f01a1577207e0b630df005ab72b0e9ea9710256338a43104192f65d",
   "driver/demo/index.html": "488c211cd7cefcc1a678e1692b1dbed40fa4034f1ccbaf32636f96fa79ea5004",
   "receipts/frames/glass-1170x2532-n10000-intact.png": "a4700953fca7de0025650a620a07f1d3839ca20ed188f84c41f6a2379d97f837",
   "receipts/frames/glass-1170x2532-n10000-shatter.png": "7f0cb8e446afbfb59f7908a2e42f1ccefb130f08d178e9ba3cbdc9eb8e225eee"

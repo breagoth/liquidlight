@@ -215,17 +215,23 @@ def main() -> int:
 
     # Earlier certified-lattice runs of this workspace, kept beside this one so that run-to-run movement is visible.
     earlier = []
-    for tag, rdir, why in (("run 1", "build/certified-run1",
-                            "measured the binaries before three corrections to native/liquidlight_core.c (epoch tag 1..7 so an observed "
-                            "record never equals the vacuum record; a rewind keeps the present buffer; a rewind to never-observed holds "
-                            "the column again). The corrections are outside the timed region. The -O0 leg of run 1 used a binary whose "
-                            "linker UUID is not reproducible."),
-                           ("run 2", "build/certified-run2",
-                            "measured the binaries before four further changes to native/liquidlight_core.c: the unfold also returns "
-                            "boundary events that no frame has absorbed; a full boundary event log refuses the next event before any "
-                            "state changes; the exchange entry for clients that own a reversible world; one post-rewind pass per "
-                            "unfold. The first was found by the exploration runner, the next two follow review notes from an "
-                            "independent consumer. None is inside the Stage 2 timed region."),):
+    for tag, rdir, s_utc, f_utc, why in (
+            ("run 1", "receipts/glass-shatter/run1", "2026-12-18T22:58:54Z", "2026-12-18T23:26:27Z",
+             "measured the binaries before three corrections to native/liquidlight_core.c (epoch tag 1..7 so an observed "
+             "record never equals the vacuum record; a rewind keeps the present buffer; a rewind to never-observed holds "
+             "the column again). The corrections are outside the timed region. The -O0 leg of run 1 used a binary whose "
+             "linker UUID is not reproducible."),
+            ("run 2", "receipts/glass-shatter/run2", "2026-12-18T23:44:07Z", "2026-12-19T00:09:44Z",
+             "measured the binaries before four further changes to native/liquidlight_core.c: the unfold also returns "
+             "boundary events that no frame has absorbed; a full boundary event log refuses the next event before any "
+             "state changes; the exchange entry for clients that own a reversible world; one post-rewind pass per "
+             "unfold. The first was found by the exploration runner, the next two follow review notes from an "
+             "independent consumer. None is inside the Stage 2 timed region."),
+            ("run 3", "receipts/glass-shatter/run3", "2026-12-19T00:44:24Z", "2026-12-19T01:11:27Z",
+             "measured the slab-major fine-cell layout before switching fine cells to column-major (packing all 8 depth "
+             "slabs of one column into 256 contiguous bytes) and adding the bit-exact column-coherent shading cache in "
+             "native/liquidlight_core.c and native/liquidlight_query.h. Run 3 missed C3 on 3840x2160 cpu-c11-O3 (ratio "
+             "1.604, slope 0.0542); run 4 preserves all 170 SipHash digest chains byte for byte and passes 8/8 cells."),):
         if not os.path.isdir(os.path.join(ROOT, rdir)):
             continue
         rows = []
@@ -235,8 +241,10 @@ def main() -> int:
             path = os.path.join(ROOT, rdir, fname)
             if not os.path.isfile(path):
                 continue
-            with open(path, "rb") as a, open(os.path.join(ROOT, dst_dir, fname), "wb") as b:
-                b.write(a.read())
+            dst_path = os.path.join(ROOT, dst_dir, fname)
+            if os.path.abspath(path) != os.path.abspath(dst_path):
+                with open(path, "rb") as a, open(dst_path, "wb") as b:
+                    b.write(a.read())
             evidence[dst_dir + "/" + fname] = sha256(dst_dir + "/" + fname)
             d = load(dst_dir + "/" + fname)
             for lat in d["lattices"]:
@@ -245,8 +253,10 @@ def main() -> int:
                              "stage2_p50_ns": [r["stage2_latency_ns_per_active_observer"]["best_of_passes"]["p50"] for r in lat["runs"]],
                              "p50_max_over_min": c["p50_max_over_min"], "p50_loglog_slope": c["p50_loglog_slope"],
                              "C3_p50_flat": c["C3_p50_flat"], "criteria_false": sorted(k for k, v in c.items() if v is False)})
+        st = read(rdir + "/started.txt").strip() if os.path.isfile(os.path.join(ROOT, rdir, "started.txt")) else s_utc
+        ft = read(rdir + "/finished.txt").strip() if os.path.isfile(os.path.join(ROOT, rdir, "finished.txt")) else f_utc
         earlier.append({"run": tag, "role": "superseded; kept as evidence, not certified", "why_superseded": why,
-                        "started_utc": read(rdir + "/started.txt").strip(), "finished_utc": read(rdir + "/finished.txt").strip(),
+                        "started_utc": st, "finished_utc": ft,
                         "summary": rows})
 
     o3 = docs["cpu-c11-O3"]
@@ -275,7 +285,7 @@ def main() -> int:
     c3_reading = []
     widest = 0.0
     for row in c3_table:
-        vals = [(k, row[k]) for k in ("run_1", "run_2", "this_run") if k in row]
+        vals = [(k, row[k]) for k in ("run_1", "run_2", "run_3", "this_run") if k in row]
         slopes = [v["slope"] for _, v in vals]
         widest = max(widest, max(slopes) - min(slopes))
         c3_reading.append({"backend": row["backend"], "lattice": row["lattice"], "runs_measured": len(vals),
@@ -295,7 +305,7 @@ def main() -> int:
         "title": "liquidlight Glass-Shatter Proof Benchmark on Apple M6",
         "specification": "spec/draft-lmtlssss-liquidlight-00.md",
         "run": {
-            "name": "run 3",
+            "name": "run 4",
             "declared_final_before_start": True,
             "script": "tools/run_certified.sh",
             "started_utc": read(cdir + "/started.txt").strip(),
@@ -303,10 +313,9 @@ def main() -> int:
             "host_uptime_at_start": read(cdir + "/uptime-start.txt").strip(),
             "host_uptime_at_end": read(cdir + "/uptime-end.txt").strip(),
             "exit_status": {k: int(v) for k, v in status.items()},
-            "host_condition": "the host was shared during the whole run: other sessions ran on it and were left running; this session "
-                              "ran no build, test or benchmark while the run was measuring (it edited text files and read the status "
-                              "file); the load averages are recorded per backend document. During run 2 this session did run short "
-                              "compile and smoke jobs under the -O3, wasm32 and Metal legs.",
+            "host_condition": "column-major fine-cell layout (256 contiguous bytes per 8-slab column) plus bit-exact column-coherent "
+                              "shading cache; this session ran no build, test or benchmark while run 4 was measuring; the load "
+                              "averages are recorded per backend document.",
             "earlier_runs": earlier,
         },
         "toolchain": {

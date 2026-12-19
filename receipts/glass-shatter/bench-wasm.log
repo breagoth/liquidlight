@@ -1,14 +1,14 @@
 [wasm32-simd128] lattice 1170x2532
-  1170x2532 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 90.8 / 131.2 / 154.5 ns per active observer (944 batches, best of 5 passes), restore_abs_err=0, 18.9 s
-  1170x2532 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 97.5 / 130.4 / 152.0 ns per active observer (1212 batches, best of 5 passes), restore_abs_err=0, 10.8 s
-  1170x2532 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 99.8 / 123.9 / 141.5 ns per active observer (1429 batches, best of 5 passes), restore_abs_err=0, 12.0 s
-  1170x2532 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 112.9 / 135.0 / 155.4 ns per active observer (1663 batches, best of 5 passes), restore_abs_err=0, 22.1 s
-  1170x2532 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 115.3 / 140.0 / 161.4 ns per active observer (1684 batches, best of 5 passes), restore_abs_err=0, 101.5 s
-  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.269, slope 0.0270) C4=1 (p95 1.130, p99 1.141) C5=1 (slope 0.959) C6=1 C7=1 C8=1
+  1170x2532 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 63.1 / 75.9 / 89.0 ns per active observer (944 batches, best of 5 passes), restore_abs_err=0, 11.5 s
+  1170x2532 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 69.2 / 80.8 / 85.4 ns per active observer (1212 batches, best of 5 passes), restore_abs_err=0, 5.7 s
+  1170x2532 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 75.9 / 85.5 / 89.8 ns per active observer (1429 batches, best of 5 passes), restore_abs_err=0, 7.8 s
+  1170x2532 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 80.4 / 88.4 / 91.4 ns per active observer (1663 batches, best of 5 passes), restore_abs_err=0, 15.0 s
+  1170x2532 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 80.5 / 87.4 / 90.5 ns per active observer (1684 batches, best of 5 passes), restore_abs_err=0, 65.8 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.275, slope 0.0277) C4=1 (p95 1.165, p99 1.071) C5=1 (slope 0.998) C6=1 C7=1 C8=1
 [wasm32-simd128] lattice 3840x2160
-  3840x2160 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 74.2 / 91.8 / 111.3 ns per active observer (3145 batches, best of 5 passes), restore_abs_err=0, 43.6 s
-  3840x2160 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 80.9 / 99.7 / 109.4 ns per active observer (4037 batches, best of 5 passes), restore_abs_err=0, 18.7 s
-  3840x2160 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 92.5 / 114.0 / 122.6 ns per active observer (4604 batches, best of 5 passes), restore_abs_err=0, 25.9 s
-  3840x2160 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 102.9 / 122.0 / 127.8 ns per active observer (5328 batches, best of 5 passes), restore_abs_err=0, 39.9 s
-  3840x2160 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 112.0 / 128.2 / 133.6 ns per active observer (5990 batches, best of 5 passes), restore_abs_err=0, 144.5 s
-  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.510, slope 0.0462) C4=1 (p95 1.397, p99 1.221) C5=1 (slope 0.958) C6=1 C7=1 C8=1
+  3840x2160 N=100      steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 60.0 / 75.4 / 86.5 ns per active observer (3145 batches, best of 5 passes), restore_abs_err=0, 29.1 s
+  3840x2160 N=1000     steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 67.0 / 80.4 / 87.1 ns per active observer (4037 batches, best of 5 passes), restore_abs_err=0, 16.0 s
+  3840x2160 N=10000    steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 74.2 / 85.4 / 90.1 ns per active observer (4604 batches, best of 5 passes), restore_abs_err=0, 20.3 s
+  3840x2160 N=100000   steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 80.0 / 89.4 / 92.5 ns per active observer (5328 batches, best of 5 passes), restore_abs_err=0, 31.6 s
+  3840x2160 N=1000000  steps<=12 audit_mismatch=0 shatter p50/p95/p99 = 82.3 / 90.0 / 92.4 ns per active observer (5990 batches, best of 5 passes), restore_abs_err=0, 89.1 s
+  criteria: C1=1 C2=1 C3=1 (p50 ratio 1.370, slope 0.0350) C4=1 (p95 1.193, p99 1.070) C5=1 (slope 1.000) C6=1 C7=1 C8=1

@@ -712,6 +712,7 @@ LL_API uint64_t ll_arena_bytes(const LlConfig *cfg) {
 }
 
 static inline uint32_t ll_cell_index(uint32_t level, uint32_t u, uint32_t v, uint32_t s) {
+    if (level == G.Lu) return G.lvl_off[level] + (((v * G.lvl_u[level] + u) << 3) | s);
     return G.lvl_off[level] + (s * G.lvl_v[level] + v) * G.lvl_u[level] + u;
 }
 
@@ -1174,7 +1175,8 @@ static inline void ll_queue_texel(uint32_t t) {
 static void ll_acc_apply(uint32_t cu, uint32_t cv, uint32_t slab, const LlMaterial *m, int sign, uint32_t area,
                          int64_t mx, int64_t my, int32_t nu, int32_t nv, uint32_t nz, uint32_t amp, uint32_t lens,
                          const int32_t q[6]) {
-    LlAcc *a = &G.acc[(slab * G.V + cv) * G.U + cu];
+    const uint32_t local = ((cv * G.U + cu) << 3) | slab;
+    LlAcc *a = &G.acc[local];
     const int64_t sa = (int64_t)sign * (int64_t)area;
     ll_acc_i(&a->n, sign);
     ll_acc_u(&a->area, sa);
@@ -1207,7 +1209,7 @@ static void ll_acc_apply(uint32_t cu, uint32_t cv, uint32_t slab, const LlMateri
     }
     if (a->area > UINT32_C(0x40000000) || a->kap > UINT32_C(0x40000000)) G.st.accumulator_overflow++;
     G.st.deposit_updates++;
-    ll_queue_cell(G.lvl_off[G.Lu] + (slab * G.V + cv) * G.U + cu);
+    ll_queue_cell(G.lvl_off[G.Lu] + local);
 }
 
 /* Adds (sign = +1) or removes (sign = -1) every accumulator contribution of one entity. The contribution is
@@ -1816,9 +1818,17 @@ static void ll_fold_all(void) {
         const uint32_t idx = G.cell_queue[qi++];
         const uint32_t level = G.cell_flag[idx] >> 4;
         const uint32_t local = idx - G.lvl_off[level];
-        const uint32_t u = local % G.lvl_u[level];
-        const uint32_t v = (local / G.lvl_u[level]) % G.lvl_v[level];
-        const uint32_t s = local / (G.lvl_u[level] * G.lvl_v[level]);
+        uint32_t u, v, s;
+        if (level == G.Lu) {
+            s = local & 7u;
+            const uint32_t col = local >> 3;
+            u = col % G.U;
+            v = col / G.U;
+        } else {
+            u = local % G.lvl_u[level];
+            v = (local / G.lvl_u[level]) % G.lvl_v[level];
+            s = local / (G.lvl_u[level] * G.lvl_v[level]);
+        }
         G.cell_flag[idx] &= 0xF0u;
         LlCellFields f;
         uint32_t ow[8], nw[8];
@@ -2053,8 +2063,287 @@ LL_API uint32_t ll_framebuffer_rebuild(void) {
     return g_fb_changed;
 }
 
+/* Column-coherent batch query cache: for active pixels sharing one fine column (cu, cv),
+ * every cell-invariant shading term (all SOFT/SOLID slabs, zero-lens CONIC shards, and
+ * level-4 scattering lobes) is computed once per column from its 256-byte contiguous fine
+ * cells, producing bit-exact LlSample values identical to llq_observe. */
+typedef struct {
+    uint8_t  s, regime, dynamic, sigma, eta, lens, vlev, alpha0;
+    uint8_t  cov2, le[3], tau[3], pad;
+    int8_t   nu, nv, qa, qb, qc, qd, qe, qf;
+    uint32_t sh[3];
+    uint32_t t[3];
+    int32_t  eta_nu, eta_nv;
+    uint32_t lobe_amb[3];
+    uint32_t lobe_dep;
+} LlColSlab;
+
+typedef struct {
+    uint32_t  cu, cv, n_occ;
+    LlColSlab sl[LL_SLABS];
+} LlColCache;
+
+static void ll_col_cache_load(LlColCache *col, uint32_t cu, uint32_t cv) {
+    const LlQueryFrame *fr = &G.qf;
+    const uint32_t *cells = G.cells;
+    const uint32_t base = (fr->fine_off + ((cv * fr->fine_u + cu) << 3)) * 8u;
+    const uint32_t u4 = cu >> fr->lobe_shift, v4 = cv >> fr->lobe_shift;
+    col->cu = cu; col->cv = cv; col->n_occ = 0u;
+    for (uint32_t s = 0u; s < LL_SLABS; s++) {
+        const uint32_t o = base + (s << 3);
+        const uint32_t regime = (cells[o + 7u] >> 4) & 3u;
+        if (regime == 0u) continue;
+        LlColSlab *cs = &col->sl[col->n_occ++];
+        const uint32_t m0 = cells[o] & 0x7FFFFFu, m1 = cells[o + 1u] & 0x7FFFFFu;
+        const uint32_t m2 = cells[o + 2u] & 0x7FFFFFu, m3 = cells[o + 3u] & 0x7FFFFFu;
+        const uint32_t m4 = cells[o + 4u] & 0x7FFFFFu, m5 = cells[o + 5u] & 0x7FFFFFu;
+        const uint32_t m6 = cells[o + 6u] & 0x7FFFFFu;
+        const uint32_t eta = m2 & 255u, sigma = (m2 >> 8) & 255u, lens = (m2 >> 16) & 15u;
+        const uint32_t vlev = ((m1 >> 16) & 127u) >> 4;
+        const int32_t nu = llq_sext8(m3), nv = llq_sext8(m3 >> 8);
+        const uint32_t amp = (m0 >> 16) & 127u;
+        cs->s = (uint8_t)s; cs->regime = (uint8_t)regime;
+        cs->sigma = (uint8_t)sigma; cs->eta = (uint8_t)eta;
+        cs->lens = (uint8_t)lens; cs->vlev = (uint8_t)vlev;
+        cs->alpha0 = (uint8_t)(m0 & 255u);
+        cs->cov2 = (uint8_t)(amp * 2u + (amp >> 6));
+        cs->nu = (int8_t)nu; cs->nv = (int8_t)nv;
+        cs->qa = (int8_t)llq_sext8(m4); cs->qb = (int8_t)llq_sext8(m4 >> 8);
+        cs->qc = (int8_t)llq_sext8(m5); cs->qd = (int8_t)llq_sext8(m5 >> 8);
+        cs->qe = (int8_t)llq_sext8(m6); cs->qf = (int8_t)llq_sext8(m6 >> 8);
+        cs->le[0] = (uint8_t)((m3 >> 16) & 31u);
+        cs->le[1] = (uint8_t)((m4 >> 16) & 31u);
+        cs->le[2] = (uint8_t)((m5 >> 16) & 31u);
+        cs->tau[0] = (uint8_t)((m0 >> 8) & 255u);
+        cs->tau[1] = (uint8_t)(m1 & 255u);
+        cs->tau[2] = (uint8_t)((m1 >> 8) & 255u);
+        cs->dynamic = (regime == 2u && lens != 0u) ? 1u : 0u;
+        if (!cs->dynamic) {
+            const int32_t nz = (int32_t)LLQ_NZ[(uint32_t)(nu * nu + nv * nv) >> 7];
+            const uint32_t fres = eta != 0u ? (10u + ((245u * LLQ_POW5[nz]) >> 8)) : 0u;
+            const int32_t ndh = llq_clampi(llq_asr(nu * fr->halfv[0] + nv * fr->halfv[1] + nz * fr->halfv[2], 7u), 0, 127);
+            const int32_t ndl = llq_clampi(llq_asr(nu * fr->light[0] + nv * fr->light[1] + nz * fr->light[2], 7u), 0, 127);
+            const uint32_t lobe = (LLQ_SPEC[vlev * 128u + (uint32_t)ndh] * LLQ_GAIN[vlev]) >> 8;
+            const uint32_t et = (uint32_t)llq_clampi(127 - nv, 0, 254);
+            for (int c = 0; c < 3; c++) {
+                uint32_t env = (fr->env_lo[c] * (254u - et) + fr->env_hi[c] * et) / 254u;
+                uint32_t shv = (fres * (env + ((fr->key[c] * lobe) >> 8))) >> 8;
+                shv += (sigma * (((fr->key[c] >> 2) * (uint32_t)ndl) >> 7)) >> 8;
+                shv += (uint32_t)cs->le[c] * 2048u;
+                cs->sh[c] = llq_minu(shv, 65535u);
+                uint32_t tv = LLQ_EXP2[cs->tau[c]];
+                if (regime == 2u) tv = (tv * (255u - fres)) / 255u;
+                cs->t[c] = tv;
+            }
+            cs->eta_nu = (int32_t)eta * nu;
+            cs->eta_nv = (int32_t)eta * nv;
+        }
+        if (sigma != 0u) {
+            const uint32_t lo = (fr->lobe_shift == 0u
+                ? (fr->lobe_off + (((v4 * fr->lobe_u + u4) << 3) | s))
+                : (fr->lobe_off + (s * fr->lobe_v + v4) * fr->lobe_u + u4)) * 8u;
+            const uint32_t c0 = cells[lo] & 0x7FFFFFu, c2 = cells[lo + 2u] & 0x7FFFFFu;
+            const uint32_t calpha = c0 & 255u, csigma = (c2 >> 8) & 255u;
+            for (int c = 0; c < 3; c++) {
+                const uint32_t amb = (calpha * (((csigma * (fr->key[c] >> 4)) >> 8)
+                    + ((cells[lo + 3u + (uint32_t)c] >> 16) & 31u) * 2048u)) >> 8;
+                cs->lobe_amb[c] = llq_minu(amb, 65535u);
+            }
+            cs->lobe_dep = G.hil4[(s << 8) | (v4 << 4) | u4] & 0xFFFu;
+        }
+    }
+}
+
+static LlSample ll_observe_col(const LlQueryFrame *fr, const uint32_t *plate, const LlColCache *col,
+                               uint32_t x, uint32_t y) {
+    const uint32_t cs = fr->cell_shift;
+    const uint32_t bcm = (1u << cs) - 1u;
+    const int32_t xq = 2 * (int32_t)(x & bcm) - (int32_t)bcm;
+    const int32_t yq = 2 * (int32_t)(y & bcm) - (int32_t)bcm;
+    uint32_t tr = 65535u, tg = 65535u, tb = 65535u;
+    uint32_t lr = 0u, lg = 0u, lb = 0u;
+    int32_t du = 0, dv = 0;
+    uint32_t steps = 8u, flags = 0u, matter = 0u;
+    const LlColSlab *amb_sl = (const LlColSlab *)0;
+    uint32_t wr = 0u, wg = 0u, wb = 0u;
+
+    for (uint32_t k = 0u; k < col->n_occ; k++) {
+        const LlColSlab *sl = &col->sl[k];
+        uint32_t cov;
+        if (sl->regime == 3u) {
+            cov = 255u;
+        } else if (sl->regime == 1u) {
+            const int32_t c = (int32_t)sl->alpha0 + llq_asr((int32_t)sl->qd * xq + (int32_t)sl->qe * yq, cs - 1u);
+            cov = (uint32_t)llq_clampi(c, 0, 255);
+        } else {
+            const int32_t bc = (int32_t)(bcm + 1u);
+            const int32_t q = (int32_t)sl->qa * xq * xq + (int32_t)sl->qb * xq * yq + (int32_t)sl->qc * yq * yq
+                            + bc * ((int32_t)sl->qd * xq + (int32_t)sl->qe * yq) + bc * bc * (int32_t)sl->qf;
+            cov = q <= 0 ? (uint32_t)sl->cov2 : 0u;
+        }
+        if (cov == 0u) continue;
+        matter = 1u;
+        if (sl->regime == 2u) flags |= LLQ_SHARP;
+
+        if (!sl->dynamic) {
+            if (cov == 255u) {
+                lr += (tr * sl->sh[0]) >> 16;
+                lg += (tg * sl->sh[1]) >> 16;
+                lb += (tb * sl->sh[2]) >> 16;
+                if (sl->sigma != 0u && !amb_sl) {
+                    const uint32_t csig = (255u * (uint32_t)sl->sigma) >> 8;
+                    wr = (tr >> 8) * csig; wg = (tg >> 8) * csig; wb = (tb >> 8) * csig;
+                    amb_sl = sl;
+                }
+                tr = (tr * sl->t[0]) >> 16;
+                tg = (tg * sl->t[1]) >> 16;
+                tb = (tb * sl->t[2]) >> 16;
+            } else {
+                const uint32_t inv_cov = (255u - cov) * 65535u;
+                lr += (tr * ((cov * sl->sh[0]) / 255u)) >> 16;
+                lg += (tg * ((cov * sl->sh[1]) / 255u)) >> 16;
+                lb += (tb * ((cov * sl->sh[2]) / 255u)) >> 16;
+                if (sl->sigma != 0u && !amb_sl) {
+                    const uint32_t csig = (cov * (uint32_t)sl->sigma) >> 8;
+                    wr = (tr >> 8) * csig; wg = (tg >> 8) * csig; wb = (tb >> 8) * csig;
+                    amb_sl = sl;
+                }
+                tr = (tr * ((inv_cov + cov * sl->t[0]) / 255u)) >> 16;
+                tg = (tg * ((inv_cov + cov * sl->t[1]) / 255u)) >> 16;
+                tb = (tb * ((inv_cov + cov * sl->t[2]) / 255u)) >> 16;
+            }
+            if (sl->eta != 0u) {
+                du += llq_asr((int32_t)cov * sl->eta_nu, 13u);
+                dv += llq_asr((int32_t)cov * sl->eta_nv, 13u);
+            }
+        } else {
+            const int32_t bc = (int32_t)(bcm + 1u);
+            const int32_t gx = 2 * (int32_t)sl->qa * xq + (int32_t)sl->qb * yq + bc * (int32_t)sl->qd;
+            const int32_t gy = (int32_t)sl->qb * xq + 2 * (int32_t)sl->qc * yq + bc * (int32_t)sl->qe;
+            const uint32_t lens = sl->lens;
+            const int32_t nu = llq_clampi((int32_t)sl->nu + (lens > 1u ? llq_asr(gx, lens - 1u) : gx), -127, 127);
+            const int32_t nv = llq_clampi((int32_t)sl->nv + (lens > 1u ? llq_asr(gy, lens - 1u) : gy), -127, 127);
+            const int32_t nz = (int32_t)LLQ_NZ[(uint32_t)(nu * nu + nv * nv) >> 7];
+            const uint32_t fres = sl->eta != 0u ? (10u + ((245u * LLQ_POW5[nz]) >> 8)) : 0u;
+            const int32_t ndh = llq_clampi(llq_asr(nu * fr->halfv[0] + nv * fr->halfv[1] + nz * fr->halfv[2], 7u), 0, 127);
+            const int32_t ndl = llq_clampi(llq_asr(nu * fr->light[0] + nv * fr->light[1] + nz * fr->light[2], 7u), 0, 127);
+            const uint32_t lobe = (LLQ_SPEC[(uint32_t)sl->vlev * 128u + (uint32_t)ndh] * LLQ_GAIN[sl->vlev]) >> 8;
+            const uint32_t et = (uint32_t)llq_clampi(127 - nv, 0, 254);
+            const uint32_t sigma = sl->sigma;
+            const uint32_t inv_cov = (255u - cov) * 65535u;
+            if (sigma != 0u && !amb_sl) {
+                const uint32_t csig = (cov * sigma) >> 8;
+                wr = (tr >> 8) * csig; wg = (tg >> 8) * csig; wb = (tb >> 8) * csig;
+                amb_sl = sl;
+            }
+            {
+                uint32_t env = (fr->env_lo[0] * (254u - et) + fr->env_hi[0] * et) / 254u;
+                uint32_t sh = (fres * (env + ((fr->key[0] * lobe) >> 8))) >> 8;
+                sh += (sigma * (((fr->key[0] >> 2) * (uint32_t)ndl) >> 7)) >> 8;
+                sh += (uint32_t)sl->le[0] * 2048u;
+                sh = llq_minu(sh, 65535u);
+                lr += (tr * ((cov * sh) / 255u)) >> 16;
+                uint32_t t = (LLQ_EXP2[sl->tau[0]] * (255u - fres)) / 255u;
+                tr = (tr * ((inv_cov + cov * t) / 255u)) >> 16;
+            }
+            {
+                uint32_t env = (fr->env_lo[1] * (254u - et) + fr->env_hi[1] * et) / 254u;
+                uint32_t sh = (fres * (env + ((fr->key[1] * lobe) >> 8))) >> 8;
+                sh += (sigma * (((fr->key[1] >> 2) * (uint32_t)ndl) >> 7)) >> 8;
+                sh += (uint32_t)sl->le[1] * 2048u;
+                sh = llq_minu(sh, 65535u);
+                lg += (tg * ((cov * sh) / 255u)) >> 16;
+                uint32_t t = (LLQ_EXP2[sl->tau[1]] * (255u - fres)) / 255u;
+                tg = (tg * ((inv_cov + cov * t) / 255u)) >> 16;
+            }
+            {
+                uint32_t env = (fr->env_lo[2] * (254u - et) + fr->env_hi[2] * et) / 254u;
+                uint32_t sh = (fres * (env + ((fr->key[2] * lobe) >> 8))) >> 8;
+                sh += (sigma * (((fr->key[2] >> 2) * (uint32_t)ndl) >> 7)) >> 8;
+                sh += (uint32_t)sl->le[2] * 2048u;
+                sh = llq_minu(sh, 65535u);
+                lb += (tb * ((cov * sh) / 255u)) >> 16;
+                uint32_t t = (LLQ_EXP2[sl->tau[2]] * (255u - fres)) / 255u;
+                tb = (tb * ((inv_cov + cov * t) / 255u)) >> 16;
+            }
+            if (sl->eta != 0u) {
+                du += llq_asr((int32_t)(cov * (uint32_t)sl->eta) * nu, 13u);
+                dv += llq_asr((int32_t)(cov * (uint32_t)sl->eta) * nv, 13u);
+            }
+        }
+        if ((tr | tg | tb) == 0u) { steps = (uint32_t)sl->s + 1u; break; }
+    }
+
+    uint32_t dep = 0u, has_dep = 0u;
+    if (amb_sl) {
+        steps++;
+        lr += (wr * amb_sl->lobe_amb[0]) >> 16;
+        lg += (wg * amb_sl->lobe_amb[1]) >> 16;
+        lb += (wb * amb_sl->lobe_amb[2]) >> 16;
+        dep = amb_sl->lobe_dep;
+        has_dep = 1u;
+    }
+
+    uint32_t mask = 0u, khat = 0u;
+    if ((tr | tg | tb) != 0u) {
+        const int32_t dm = (int32_t)fr->defl_max;
+        uint32_t er, eg, eb;
+        uint32_t fx = x, fy = y;
+        du = llq_clampi(du, -dm, dm);
+        dv = llq_clampi(dv, -dm, dm);
+        if (du == 0 && dv == 0) {
+            const uint32_t t = llq_plate_index(fr, x, y) * 4u;
+            er = (plate[t] & 0xFFFu) ^ fr->e0[0];
+            eg = (plate[t + 1u] & 0xFFFu) ^ fr->e0[1];
+            eb = (plate[t + 2u] & 0xFFFu) ^ fr->e0[2];
+            steps += 1u;
+        } else {
+            const int32_t wmax = (int32_t)fr->width - 1, hmax = (int32_t)fr->height - 1;
+            uint32_t px, py, t;
+            px = (uint32_t)llq_clampi((int32_t)x + llq_asr(llq_asr(du * (int32_t)fr->disp[0], 8u), 4u), 0, wmax);
+            py = (uint32_t)llq_clampi((int32_t)y + llq_asr(llq_asr(dv * (int32_t)fr->disp[0], 8u), 4u), 0, hmax);
+            t = llq_plate_index(fr, px, py);
+            er = (plate[t * 4u] & 0xFFFu) ^ fr->e0[0];
+            mask |= 1u << llq_plate_sector(fr, t);
+            px = (uint32_t)llq_clampi((int32_t)x + llq_asr(llq_asr(du * (int32_t)fr->disp[1], 8u), 4u), 0, wmax);
+            py = (uint32_t)llq_clampi((int32_t)y + llq_asr(llq_asr(dv * (int32_t)fr->disp[1], 8u), 4u), 0, hmax);
+            fx = px; fy = py;
+            t = llq_plate_index(fr, px, py);
+            eg = (plate[t * 4u + 1u] & 0xFFFu) ^ fr->e0[1];
+            mask |= 1u << llq_plate_sector(fr, t);
+            px = (uint32_t)llq_clampi((int32_t)x + llq_asr(llq_asr(du * (int32_t)fr->disp[2], 8u), 4u), 0, wmax);
+            py = (uint32_t)llq_clampi((int32_t)y + llq_asr(llq_asr(dv * (int32_t)fr->disp[2], 8u), 4u), 0, hmax);
+            t = llq_plate_index(fr, px, py);
+            eb = (plate[t * 4u + 2u] & 0xFFFu) ^ fr->e0[2];
+            mask |= 1u << llq_plate_sector(fr, t);
+            steps += 3u;
+            flags |= LLQ_MULTI;
+        }
+        {
+            const uint32_t pm = (1u << fr->floor_period_shift) - 1u;
+            const uint32_t line = ((fx & pm) < 2u || (fy & pm) < 2u) ? 1u : 0u;
+            const uint32_t chk = ((fx >> fr->floor_period_shift) ^ (fy >> fr->floor_period_shift)) & 1u;
+            const uint32_t ar = line != 0u ? fr->floor_line[0] : (chk != 0u ? fr->floor_a[0] : fr->floor_b[0]);
+            const uint32_t ag = line != 0u ? fr->floor_line[1] : (chk != 0u ? fr->floor_a[1] : fr->floor_b[1]);
+            const uint32_t ab = line != 0u ? fr->floor_line[2] : (chk != 0u ? fr->floor_a[2] : fr->floor_b[2]);
+            const uint32_t kr = (tr * ar) / 255u, kg = (tg * ag) / 255u, kb = (tb * ab) / 255u;
+            lr += (kr * er) >> 8;
+            lg += (kg * eg) >> 8;
+            lb += (kb * eb) >> 8;
+            khat = ((kr * 15u + 65534u) / 65535u) | (((kg * 15u + 65534u) / 65535u) << 4)
+                 | (((kb * 15u + 65534u) / 65535u) << 8);
+        }
+    }
+
+    LlSample out;
+    out.w0 = llq_minu(lr >> 6, 1023u) | (llq_minu(lg >> 6, 1023u) << 10) | (llq_minu(lb >> 6, 1023u) << 20) | flags;
+    out.w1 = dep | (mask << 12) | (khat << 20);
+    out.w2 = has_dep | (steps << 1) | (matter << 5) | ((tr >> 8) << 8) | ((tg >> 8) << 16) | ((tb >> 8) << 24);
+    return out;
+}
+
 /* Commits one active observer. s3 == 0: the query runs here. Returns the Layer-2 records read. */
-static uint32_t ll_commit_one(uint32_t addr, const uint32_t *s3) {
+static uint32_t ll_commit_one(uint32_t addr, const uint32_t *s3, LlColCache *col) {
     const uint32_t cause = G.cause[addr];
     const uint32_t x = addr % G.W, y = addr / G.W;
     uint32_t *p = G.obs + (uint64_t)addr * 4u;
@@ -2091,7 +2380,15 @@ static uint32_t ll_commit_one(uint32_t addr, const uint32_t *s3) {
 
     uint32_t s[3];
     if (s3) { s[0] = s3[0]; s[1] = s3[1]; s[2] = s3[2]; }
-    else { const LlSample q = llq_observe(&G.qf, G.cells, G.plate, G.hil4, x, y); s[0] = q.w0; s[1] = q.w1; s[2] = q.w2; }
+    else if (col) {
+        const uint32_t cu = x >> G.cs, cv = y >> G.cs;
+        if (cu != col->cu || cv != col->cv) ll_col_cache_load(col, cu, cv);
+        const LlSample q = ll_observe_col(&G.qf, G.plate, col, x, y);
+        s[0] = q.w0; s[1] = q.w1; s[2] = q.w2;
+    } else {
+        const LlSample q = llq_observe(&G.qf, G.cells, G.plate, G.hil4, x, y);
+        s[0] = q.w0; s[1] = q.w1; s[2] = q.w2;
+    }
     const uint64_t aud = ll_audited_from_sample(s);
     uint32_t dr = 0;
     for (int c = 0; c < 3; c++) {
@@ -2120,9 +2417,11 @@ LL_API const uint32_t *ll_active_list(void) { return G.active; }
 LL_API uint32_t ll_observe_batch(uint32_t first, uint32_t count) {
     if (!G.ready || !G.in_frame || first >= G.n_active) return 0u;
     if (count > G.n_active - first) count = G.n_active - first;
+    LlColCache col;
+    col.cu = 0xFFFFFFFFu; col.cv = 0xFFFFFFFFu; col.n_occ = 0u;
     uint32_t mx = 0;
     for (uint32_t i = 0; i < count; i++) {
-        const uint32_t st = ll_commit_one(G.active[first + i], 0);
+        const uint32_t st = ll_commit_one(G.active[first + i], 0, &col);
         if (st > mx) mx = st;
     }
     return mx;
@@ -2131,7 +2430,7 @@ LL_API uint32_t ll_observe_batch(uint32_t first, uint32_t count) {
 LL_API void ll_commit_batch(uint32_t first, uint32_t count, const uint32_t *samples) {
     if (!G.ready || !G.in_frame || first >= G.n_active || !samples) return;
     if (count > G.n_active - first) count = G.n_active - first;
-    for (uint32_t i = 0; i < count; i++) ll_commit_one(G.active[first + i], samples + (uint64_t)i * 3u);
+    for (uint32_t i = 0; i < count; i++) ll_commit_one(G.active[first + i], samples + (uint64_t)i * 3u, 0);
 }
 
 LL_API void ll_query_pixel(uint32_t x, uint32_t y, uint32_t *out3) {

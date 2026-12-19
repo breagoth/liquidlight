@@ -266,7 +266,7 @@ code; each view lies less than 8 units below the order-free real product; an emi
 the invariant path.
 
 <!-- PLATO:CAPSULE:BEGIN -->
-Local check (`node tools/check_capsule.mjs plato/capsules/c95-liquidlight-slab-exchange`): 0 contract errors; kernel 5278 bytes, harness 4183 bytes; harness time 0.204 s. Measured line:
+Local check (`node tools/check_capsule.mjs plato/capsules/c95-liquidlight-slab-exchange`): 0 contract errors; kernel 5278 bytes, harness 4183 bytes; harness time 0.484 s. Measured line:
 
 ```
 llx columns=20000 views=7 max_units_below_real=5.269 max_view_units=4 max_code_quanta=1 emissive_refused=1999/2000 PASS
