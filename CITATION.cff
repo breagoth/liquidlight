@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "cite liquidlight or draft-lmtlssss-liquidlight-01 using this metadata."
+title: "liquidlight: display-observer optical transport bound to nested kinetic collision fronts, n3a = 0 school sleep, and grp1 concentric round-point plates over softspace and softerspace"
+version: "01"
+date-released: 2026-12-20
+doi: 10.5281/zenodo.25454008
+url: "https://datatracker.ietf.org/doc/draft-lmtlssss-liquidlight/"
+repository-code: "https://git.colony.technology/colonytech/liquidlight"
+license: MIT
+authors:
+  - name: "lmtlssss"
+    affiliation: "colony.technology"
+    email: "lmtlssss@colony.technology"
+keywords:
+  - liquidlight
+  - softspace
+  - softerspace
+  - highwayman
+  - grp1 round-point plates
+  - nested kinetic collision fronts
+  - school-of-fish pod alignment
+  - display observer lattice
+  - optical transport
+  - n3a sleep
+  - n2 involutory rewind
+  - imp-9 incremental seal
+  - lean 4.35.0
+  - ietf internet-draft

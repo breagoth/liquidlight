@@ -6,7 +6,7 @@
 
 # liquidlight
 
-`liquidlight` is a display-observer optical transport primitive built on `softspace` and `softerspace` (`draft-lmtlssss-softspace-04`). a display forms a fixed lattice of `W x H` sensors sampled at hardware cadence, and `liquidlight` assigns each device pixel one persistent `16`-byte observer answering what radiance arrives at that sensor on every refresh.
+`liquidlight` is a display-observer optical transport primitive built on `softspace` and `softerspace` (`draft-lmtlssss-softspace-05`, `draft-lmtlssss-highwayman-00`, `draft-lmtlssss-liquidlight-01`). a display forms a fixed lattice of `W x H` sensors sampled at hardware cadence, and `liquidlight` assigns each device pixel one persistent `16`-byte observer answering what radiance arrives at that sensor on every refresh.
 
 the architecture separates into three exact layers:
 
@@ -18,7 +18,7 @@ every state transition is a sparse `n2` xor tuple, the complete surface rewinds 
 
 ## verified status
 
-revision `00`, built and measured on apple m6 (`Mac18,5`) with complete machine-readable receipts archived in `receipts/`.
+revision `01` (`draft-lmtlssss-liquidlight-01`, `20` december `2026`, extending posted revision `00` doi `10.5281/zenodo.25454009`), built and measured on apple m6 (`Mac18,5`) with `6` kernel-verified `lean 4.35.0` specification modules (`proofs/lean/`, `57` theorems and lemmas, `0` `sorry`, standard axioms only) and complete machine-readable receipts archived in `receipts/`.
 
 <!-- README:STATUS:BEGIN -->
 | item | result |
@@ -43,7 +43,10 @@ phase `1` verification passes exact criteria `c1`, `c2`, `c6`, `c7`, and `c8` on
 
 | path | content |
 |---|---|
-| `spec/draft-lmtlssss-liquidlight-00.md`, `.xml` | internet-draft specification in markdown and rfcxml v3 |
+| `spec/draft-lmtlssss-liquidlight-01.md`, `.xml`, `.txt`, `.html` | revision `01` specification binding display observers to nested kinetic collision fronts, `n3a = 0` school sleep, and `grp1` round-point plates |
+| `spec/draft-lmtlssss-liquidlight-00.md`, `.xml`, `.txt`, `.html` | archival posted revision `00` specification (submission `174573`, doi `10.5281/zenodo.25454009`) |
+| `proofs/lean/` | `6` `lean 4.35.0` modules (`policy`, `algebra`, `reverse_uno`, `jolt_spec`, `cavity_core`, `kinetic_school`), locked in `architecture-lock.json` |
+| `CITATION.cff` | citation metadata for revision `01` (`2026-12-20`) |
 | `spec/ROLLOUT-MATRIX.md` | integration plan for `water`, `beach`, `brot`, `fluid`, `denserender`, `jolt`, `aquariuslab.org`, and `colony.technology` |
 | `spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md` | law-exploration receipts and surviving invariants |
 | `native/liquidlight_core.c`, `.h` | reference core in strict iso c11 with zero external dependencies |
@@ -88,9 +91,9 @@ const driver = await createLiquidLight({
 
 pages declare `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and apply the exported `LIQUIDLIGHT_SURFACE_CSS` canvas stylesheet. the driver writes display memory strictly inside the frame callback at most once per display opportunity and requests zero frames while the surface stays at rest.
 
-## revision 00 architectural specification
+## revision `01` kinetic collision-front and `grp1` plate binding
 
-- **orthographic 8-slab optical core:** fixed orthographic camera composing `8` integer depth slabs per column over a `16`-device-pixel default cell pitch with mean optical aggregation inside multi-entity cells.
-- **bounded layer-2 query work:** every active observer query performs at most `12` layer-2 reads per pixel independent of total entity count `N`, while layer-1 world stepping, folding, and wake resolution scale deterministically with the moving entity count.
-- **four-backend bit-exact parity:** `cpu-c11 -O0`, `cpu-c11 -O3`, `wasm32-simd128`, and `metal 4` produce byte-identical outputs across all `3,288` benchmark comparison slots, verified via `make parity`.
-- **live driver and browser/display verification:** `make test` executes all `132` recording-host driver checks against `wasm/liquidlight_core.wasm` (zero writes outside frame callbacks, `40`-frame bit-exact rewind, `96/96` single-bit tamper rejection), and mounting `driver/liquidlight-driver.mjs` with `createGlassWorld` on a local html page verifies live canvas presentation directly on physical browser displays alongside reference renders archived in `receipts/frames/`.
+- **nested kinetic collision fronts and `n3a = 0` school sleep (`proofs/lean/kinetic_school.lean`):** layer `1` hosts nested dyadic `softerspace` charts (`nested_pod_rank(d, s) = 2^d + s`, disjoint `pbit` banks, constant resident slab across dynamic `n5` scaling) for both `jolt` (hosting any existing open-weight model) and `plato` (developed innerface model). quiescent certified pod members stay at `n3a = 0` sleep emitting zero deposits and zero display frames, while active collision fronts wake only intersecting observers within `k = 12` layer-2 reads.
+- **generative-law versus sparse `n2` shannon surprise:** deterministic interior trajectories emit zero residual surprise lanes (`predictable_trajectory_zero_surprise`), while sparse `n2` boundary deltas drive `delta_observe` and `discontinuity` updates bit-exact across `restore_abs_err = 0.0` rewinds.
+- **concentric `grp1` round-point plates (`draft-lmtlssss-highwayman-00`):** verified `grp1` finder circles and concentric fibonacci-radius rings project into `conic` / `soft` cells and caustic plate deposits while non-form raw language payloads fail closed at the lateral-line boundary.
+- **four-backend bit-exact parity (`make test` and `make parity`):** `cpu-c11 -O0`, `cpu-c11 -O3`, `0`-import `wasm32-simd128` (`102,053` bytes core, `113,776` bytes bench), and `metal 4` agree bit-for-bit across all `3,288` comparison slots (`105/105` core checks, `25/25` hash vectors, `125/125` single-surface driver checks).

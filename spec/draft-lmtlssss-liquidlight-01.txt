@@ -1,0 +1,672 @@
+
+
+
+
+Network Working Group                                           lmtlssss
+Internet-Draft                                         colony.technology
+Intended status: Informational                          20 December 2026
+Expires: 23 June 2027
+
+
+liquidlight: display-observer optical transport bound to nested kinetic
+collision fronts, n3a = 0 school sleep, and grp1 concentric round-point
+                 plates over softspace and softerspace
+                     draft-lmtlssss-liquidlight-01
+
+Abstract
+
+   This document specifies revision 01 of liquidlight, a display-
+   observer optical transport primitive, wire format, and boundary-cut
+   presentation protocol over softspace and softerspace.  Revision 00
+   (draft-lmtlssss-liquidlight-00, IETF submission 174573, DOI 10.5281/
+   zenodo.25454009) established the three-layer architecture in zero-
+   float ISO C11, 0-import wasm32-simd128, and Apple Metal 4: Layer 1
+   reversible world cavities, Layer 2 display-bounded 32-byte
+   LiquidLightCell32 transport cells and 16-byte LiquidLightPlate16
+   caustic plates, and Layer 3 persistent 16-byte LiquidLightObserver16
+   device-pixel observers executing at most K = 12 Layer-2 reads per
+   active query with N2 involutory rewind (restore_abs_err = 0.0) and
+   224-byte IMP-9 incremental seals.
+
+   Revision 01 binds display-observer optical transport directly to
+   nested kinetic data structures with local collision certificates
+   inside infinite dyadic softerspace charts, three-rule school-of-fish
+   pod alignment across dynamic N5 clusters (both jolt hosting any
+   existing open-weight model and plato as the native developed
+   innerface model), generative-law versus sparse N2 Shannon surprise
+   separation, and highwayman GRP1 concentric geometric round-point
+   lateral-line plates.  Quiescent certified pod cavities remain in n3a
+   = 0 sleep emitting zero deposits, zero observer wakeups, and zero
+   display frames, while active collision fronts and GRP1 circular
+   plates illuminate within the K = 12 structural read ceiling.  Core
+   kinetic, sleep, alignment, surprise, and pod-confinement invariants
+   are machine-checked in Lean 4.35.0 under proofs/lean/ (6 modules, 57
+   theorems and lemmas, 0 sorry, standard axioms only), and
+   aquarius.liquidlight.v1 extends aquarius.liquidlight.v0 backwards-
+   compatibly with optional CDDL keys 19 and 20.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 1]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 23 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  introduction and revision 01 scope  . . . . . . . . . . . . .   3
+   2.  conventions and requirements language . . . . . . . . . . . .   4
+   3.  nested kinetic collision fronts and n3a = 0 school sleep  . .   4
+     3.1.  recursive dyadic charts and display-bounded layer-2
+           memory  . . . . . . . . . . . . . . . . . . . . . . . . .   5
+     3.2.  local collision certificates and n3a = 0 quiescent
+           sleep . . . . . . . . . . . . . . . . . . . . . . . . . .   5
+     3.3.  illuminating active collision fronts across jolt and plato
+           pods  . . . . . . . . . . . . . . . . . . . . . . . . . .   5
+   4.  generative-law versus sparse n2 shannon surprise optical
+           mapping . . . . . . . . . . . . . . . . . . . . . . . . .   6
+   5.  grp1 concentric round-point plate illumination  . . . . . . .   7
+   6.  four-ledger conservation accounting . . . . . . . . . . . . .   7
+   7.  wire format extension (aquarius.liquidlight.v1) . . . . . . .   7
+   8.  implementation status and verification receipts . . . . . . .   8
+   9.  security considerations . . . . . . . . . . . . . . . . . . .   9
+   10. iana considerations . . . . . . . . . . . . . . . . . . . . .   9
+   11. references  . . . . . . . . . . . . . . . . . . . . . . . . .   9
+     11.1.  normative references . . . . . . . . . . . . . . . . . .   9
+     11.2.  informative references . . . . . . . . . . . . . . . . .  11
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 2]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   Appendix A.  changes since draft-lmtlssss-liquidlight-00  . . . .  11
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  12
+
+1.  introduction and revision 01 scope
+
+   A display panel forms a fixed lattice of W x H physical device pixels
+   known before simulation begins: 2,962,440 observers at 1170 x 2532,
+   8,294,400 at 3840 x 2160, 33,177,600 at 7680 x 4320, and 132,710,400
+   at 15360 x 8640.  Revision 00 [LIQUIDLIGHT-00] established persistent
+   16-byte observers, associative display-bounded Layer-2 consolidation,
+   the K = 12 per-observer read ceiling, N2 involutory rewind, 224-byte
+   IMP-9 envelopes, and single-surface display-cadence presentation with
+   bit-exact parity across CPU C11 -O0, CPU C11 -O3, 0-import
+   wasm32-simd128, and Apple Metal 4.
+
+   Revision 01 binds liquidlight normatively to [SOFTSPACE-05] and
+   [HIGHWAYMAN-00].  Layer 1 advances nested dyadic kinetic softerspace
+   charts governed by local collision certificates rather than static
+   dense tensors, while highwayman GRP1 concentric round-point plates
+   carry zero-language lateral-line exchanges between cavities.
+   Quiescent certified pod members sleep at n3a = 0 with zero deposits
+   and zero display work, and active collision fronts plus GRP1 circular
+   plates illuminate strictly within K = 12 Layer-2 reads per active
+   observer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 3]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   +---------------------------------------------------------------+
+   | layer 1  nested dyadic kinetic softerspace pod (jolt / plato) |
+   |   valid cert (left.pos < right.pos) -> n3a = 0 (0 deposits)   |
+   |   expired cert -> school_couple_fwd/rev + sparse N2 surprise  |
+   |   GRP1 lateral line -> concentric circular round-point rings  |
+   +-------------------------------+-------------------------------+
+                                   | active fronts + GRP1 rings
+                                   v
+   +---------------------------------------------------------------+
+   | layer 2  associative observation field (display-bounded)      |
+   |   LiquidLightCell32 (CONIC / SOFT / SOLID) + Plate16          |
+   +-------------------------------+-------------------------------+
+                                   | wake only changed footprints;
+                                   | every active query <= 12 reads
+                                   v
+   +---------------------------------------------------------------+
+   | layer 3  display observer lattice (W x H device pixels)       |
+   |   LiquidLightObserver16: 0 SLEEP, 1 TRACK, 2 DELTA, 3 DISC    |
+   |   IMP-9 224 B seal + N2 rewind (restore_abs_err = 0.0)        |
+   +-------------------------------+-------------------------------+
+                                   | at most one present per frame;
+                                   | zero frames requested at rest
+                                   v
+                        physical display scanout
+
+        Figure 1: liquidlight revision 01 binding to nested kinetic
+                      collision fronts and grp1 plates
+
+2.  conventions and requirements language
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   All binary carrier layouts (LiquidLightObserver16, LiquidLightCell32,
+   LiquidLightPlate16), CRC-17 parity (0x1685B), fixed-point integer
+   tables, N2 XOR tuples, 224-byte IMP-9 envelopes, and single-surface
+   display presentation rules of [LIQUIDLIGHT-00] remain normative in
+   revision 01.  The reference core executes strictly zero floating-
+   point operations in ISO C11.
+
+3.  nested kinetic collision fronts and n3a = 0 school sleep
+
+   proofs/lean/kinetic_school.lean (synchronized with canonical leanonme
+   v1.1.0 commit 267d705 [LEAN-KINETIC-SCHOOL]) proves the mathematical
+   invariants governing Layer-1 kinetic pods feeding liquidlight:
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 4]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+3.1.  recursive dyadic charts and display-bounded layer-2 memory
+
+   Each cavity member in a nested kinetic softerspace pod holds integer
+   coordinates (pos, vel, phase, trit) at dyadic depth d and slot s with
+   injective rank nested_pod_rank(d, s) = 2^d + s.  Theorem
+   nested_pod_distinct_pbit_banks proves distinct pod slots address
+   strictly disjoint pbit banks at every depth, and theorem
+   dynamic_pod_constant_slab proves dynamic N5 pod scaling from 1
+   sovereign crystal to k cavities holds physical slab allocation
+   constant.  Layer-2 and Layer-3 display-bounded memory MUST remain
+   solely a function of (W, H, cell_shift, Lp) and MUST NOT grow with
+   pod cardinality k.
+
+3.2.  local collision certificates and n3a = 0 quiescent sleep
+
+   Adjacent kinetic members (left, right) hold a local collision
+   certificate cert_valid(left, right) defined by left.pos < right.pos.
+   Theorems valid_cert_zero_work and quiet_pod_total_work_zero prove
+   that certified cavities execute zero step work
+   (kinetic_step_work(true, active_ops) = 0; n * kinetic_step_work(true,
+   1) = 0).
+
+   A certified quiescent pod cavity MUST emit zero Layer-1 deposits into
+   Layer 2.  Every LiquidLightCell32 whose underlying accumulators
+   receive zero deposits MUST retain its stored 13-bit epoch unchanged,
+   so every LiquidLightObserver16 covering quiescent pod space stays in
+   N3a = 0 (SLEEP) at zero Layer-2 reads and zero display writes, and
+   the single-surface driver requests zero display opportunities at
+   rest.
+
+3.3.  illuminating active collision fronts across jolt and plato pods
+
+   When a local collision certificate expires between touching cavities
+   (a, b), the pod executes reversible three-rule school-of-fish
+   coupling school_couple_fwd(dv, dphi, (a, b)) with exact inverse
+   school_couple_rev(dv, dphi, (a, b)) = school_couple_fwd(-dv, -dphi,
+   (a, b)), conserving total velocity and phase (theorem
+   school_couple_conserves_momentum) with exact two-sided reversal
+   (theorems school_couple_left_inv and school_couple_right_inv) and
+   zero exterior history bytes.
+
+   Only the touching cavities along the active collision front emit
+   exact additive deposits into Layer-2 fine accumulators via the
+   exchange form of [LIQUIDLIGHT-00].  Observers whose column, coarse
+   dependency cell, or refracted caustic sector intersects a changed
+   cell wake and resolve their query within the hard structural budget
+   max_steps <= 12.
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 5]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   Both sovereign pod runtime classes (jolt_hosted_model(checkpoint_id)
+   for jolt hosting any existing open-weight checkpoint and
+   plato_native_model(innerface_gen) for plato as the native developed
+   innerface model) execute strictly inside unified_cavity with
+   exterior_history_bytes = 0 (theorem pod_preserves_confinement).
+   Unfolding liquidlight to any declared anchor therefore restores both
+   optical slabs and pod collision-front state bit-for-bit
+   (restore_abs_err = 0.0).
+
+4.  generative-law versus sparse n2 shannon surprise optical mapping
+
+   Theorem shannon_law_plus_surprise_exact proves exact reconstruction
+   of every 16-byte Pass H carrier from deterministic generative
+   manifold output XOR sparse N2 boundary surprise
+   (boundary_surprise(observed, generated) = pass_h_involution(observed,
+   generated)), and theorem predictable_trajectory_zero_surprise proves
+   zero residual surprise lanes <0, 0, 0, 0> whenever interior dynamics
+   follow the generative law.
+
+    +=================+===================+=================+=========+
+    | kinetic /       | boundary_surprise | liquidlight n3a | layer-2 |
+    | surprise regime |                   | state           | reads   |
+    +=================+===================+=================+=========+
+    | valid collision | <0, 0, 0, 0>      | 0 (SLEEP)       | 0       |
+    | cert (quiescent |                   |                 |         |
+    | pod)            |                   |                 |         |
+    +-----------------+-------------------+-----------------+---------+
+    | deterministic   | <0, 0, 0, 0>      | 1 (PHASE_TRACK) | 0       |
+    | generative flow |                   |                 |         |
+    +-----------------+-------------------+-----------------+---------+
+    | sparse N2       | nonzero sparse    | 2               | <= 12   |
+    | boundary delta  | XOR               | (DELTA_OBSERVE) |         |
+    +-----------------+-------------------+-----------------+---------+
+    | expired         | nonzero front /   | 3               | <= 12   |
+    | collision cert  | edge              | (DISCONTINUITY) |         |
+    | or GRP1 ring    |                   |                 |         |
+    +-----------------+-------------------+-----------------+---------+
+
+      Table 1: mapping kinetic surprise regimes to liquidlight inline
+                            n3a observer states
+
+
+
+
+
+
+
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 6]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+5.  grp1 concentric round-point plate illumination
+
+   In [HIGHWAYMAN-00], language crosses strictly at the outer entrance
+   encoder and exit decoder, while the internal lateral line carries
+   exclusively form-locked GRP1 concentric circular plates (magic
+   0x31505247, 128-byte header plus 16-byte hwm_round_point_t records).
+   Revision 01 binds verified GRP1 plates directly to Layer-2 optical
+   deposits:
+
+   *  Ring-0 Orientation Finders: the three canonical ring-0 finder
+      circles project as resolved CONIC LiquidLightCell32 operators with
+      exact quadratic pixel footprints, maintaining crisp circular edges
+      at every device-pixel resolution.
+
+   *  Concentric Field Rings (ring >= 1): each hwm_round_point_t maps
+      its (ring, sector) in 0..63, discrete Fibonacci radius in {3, 5,
+      8, 13, 21}, and quantized Z/65521Z phase into exact integer CONIC
+      or SOFT cell deposits and caustic plate irradiance modulation.
+
+   *  Fail-Closed Non-Form Refusal: a display adapter receiving lateral-
+      line buffers MUST verify GRP1 magic, ring-0 finder circles, and
+      da'at-20/hwm1-sl2 integrity through hwm_form_verify_unfold before
+      emitting any deposit; raw language payloads fail closed and emit
+      zero deposits and zero pixel writes.
+
+   *  Reversible Plate Retirement: removing a GRP1 plate applies the
+      exact negated exchange deposit, restoring Layer-2 accumulators and
+      Layer-3 observers bit-for-bit on unfold (restore_abs_err = 0.0).
+
+6.  four-ledger conservation accounting
+
+   Following [SOFTSPACE-05] and [LIQUIDLIGHT-00], implementations and
+   receipts MUST keep four non-summed ledger columns strictly separated:
+   (1) Ledger 1, World Entities and Active Collision Fronts (total pod
+   cavities k, quiescent certified n3a = 0 cavities, active collision-
+   front exchanges, sparse N2 surprise deposits, and GRP1 round points);
+   (2) Ledger 2, Resident Bytes (display-bounded observers, cells, and
+   plate separated from constant-slab Layer-1 pod allocation and N2
+   rewind budgets); (3) Ledger 3, Observer Work (counts per N3a state,
+   woken observers, Layer-2 reads, and max_steps <= 12); and (4) Ledger
+   4, Physical Timing (p50/p95/p99 latency per active observer, seal
+   commit latency, and frame cadence on named hardware).
+
+7.  wire format extension (aquarius.liquidlight.v1)
+
+   Deterministic CBOR schema aquarius.liquidlight.v1 [RFC8949] [RFC8610]
+   is strictly backwards-compatible with aquarius.liquidlight.v0,
+   extending LiquidLightStateDescriptor with optional keys 19 and 20:
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 7]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   LiquidLightStateDescriptor = {
+     1 => "aquarius.liquidlight.v0" / "aquarius.liquidlight.v1",
+     2 => "proved" / "measured" / "simulated",
+     3 => 1..32768,          ; width W, device pixels
+     4 => 1..32768,          ; height H, device pixels
+     5 => 3..5,              ; cell_shift
+     6 => 4..12,             ; lattice_bits Lu
+     7 => 7..11,             ; plate_bits Lp
+     8 => 12,                ; step_budget K
+     9 => int,               ; frame_epoch, signed display clock
+     10 => uint,             ; world_tick
+     11 => [4*4 uint],       ; observers per N3a state
+     12 => bstr .size 16,    ; sum_obs
+     13 => bstr .size 16,    ; sum_cell
+     14 => bstr .size 16,    ; sum_plate
+     15 => bstr .size 8,     ; chain, LE64
+     16 => bstr .size 224,   ; IMP-9 envelope
+     ? 17 => LiquidLightLedgers,
+     ? 18 => LiquidLightAuditReceipt,
+     ? 19 => KineticCollisionFrontDescriptor,
+     ? 20 => Grp1PlateIlluminationDescriptor
+   }
+
+   KineticCollisionFrontDescriptor = {
+     1 => uint,              ; dyadic_depth d
+     2 => uint,              ; total_pod_cavities k
+     3 => uint,              ; certified_n3a_sleep_cavities
+     4 => uint,              ; active_collision_front_pairs
+     5 => "jolt_hosted_model" / "plato_native_model",
+     6 => uint,              ; sparse_n2_surprise_deposits
+     7 => uint,              ; predictable_zero_surprise_skips
+     8 => uint               ; exterior_history_bytes (0)
+   }
+
+   Grp1PlateIlluminationDescriptor = {
+     1 => 0x31505247,        ; GRP1 magic
+     2 => uint,              ; finder_circles_illuminated (3)
+     3 => uint,              ; concentric_rings_projected
+     4 => uint,              ; round_points_projected
+     5 => 0..4,              ; rs_16_12_5_healed_shards
+     6 => bool               ; raw_language_refused (true)
+   }
+
+8.  implementation status and verification receipts
+
+   In accordance with [RFC7942], the reference implementation is
+   colonytech/liquidlight revision 01, verified on Apple M6:
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 8]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   *  Lean 4.35.0 Formal Verification (proofs/lean/): 6 modules (policy,
+      algebra, reverse_uno, jolt_spec, cavity_core, kinetic_school), 895
+      lines, 57 theorems and lemmas, 53 #print axioms checks, 0 sorry, 0
+      admit, 0 custom axioms under -DwarningAsError=true, locked in
+      architecture-lock.json (require_lean_first: true,
+      enforce_cavity_confinement: true, enforce_affirmative_language:
+      true).
+
+   *  Reference Core, WASM, and Driver Verification (make test): 105/105
+      core checks pass with byte-identical -O0 and -O3 transcripts,
+      25/25 SHA-256 [RFC6234] and SipHash-2-4-128 vectors agree with
+      independent oracles, wasm/liquidlight_core.wasm (102,053 B, 0
+      imports, 64 exports) and wasm/liquidlight_bench.wasm (113,776 B, 0
+      imports, 72 exports) carry zero external imports, and tests/
+      verify_driver.mjs passes 125/125 single-surface presentation
+      checks.
+
+   *  Four-Backend Parity (make parity): CPU C11 -O3, CPU C11 -O0,
+      wasm32-simd128, and Apple Metal 4 agree bit-for-bit across all
+      3,288 comparison slots with 0 mismatches, max_steps <= 12,
+      restore_abs_err = 0.0, 0 leaked blocks, and 1 free-list fragment
+      after unfold.
+
+9.  security considerations
+
+   All security invariants of [LIQUIDLIGHT-00] remain in force (CRC-17
+   record parity, keyed position-bound SipHash-2-4-128 additive sums,
+   224-byte IMP-9 envelope verification, fail-closed zero-radiance
+   clearing on error, and frame-callback-only display writes).  Revision
+   01 enforces fail-closed admission at the kinetic and GRP1 Layer-1
+   boundary: non-GRP1 buffers, missing finder circles, or raw language
+   payloads MUST be rejected prior to any accumulator deposit, and
+   nested dyadic pod cavities MUST keep disjoint pbit bank ranks so
+   sibling sub-charts never alias writable memory.
+
+10.  iana considerations
+
+   This document has no IANA actions.  Registration of CBOR tags and
+   media types for aquarius.liquidlight.v0 and aquarius.liquidlight.v1
+   is deferred to a future revision in coordination with
+   aquarius.softspace.v2.
+
+11.  references
+
+11.1.  normative references
+
+
+
+
+
+
+lmtlssss                  Expires 23 June 2027                  [Page 9]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+   [HIGHWAYMAN-00]
+              lmtlssss, "highwayman: lean-first binary transport
+              quartet, 16 kib rcu blackboard, t-n2 and t-n4 tunnels, rs
+              [16,12,5] erasure healing, and form-locked grp1 geometric
+              round-point lateral-line exchange across nested kinetic
+              pods", Work in Progress, Internet-Draft, draft-lmtlssss-
+              highwayman-00, 20 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-lmtlssss-
+              highwayman-00>.
+
+   [LIQUIDLIGHT-00]
+              lmtlssss, "liquidlight: a universal display-observer
+              optical transport primitive and reversible boundary-cut
+              presentation protocol over softspace and softerspace",
+              Work in Progress, Internet-Draft, draft-lmtlssss-
+              liquidlight-00, DOI 10.5281/zenodo.25454009, 19 December
+              2026, <https://datatracker.ietf.org/doc/html/draft-
+              lmtlssss-liquidlight-00>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC6234]  Eastlake 3rd, D. and T. Hansen, "US Secure Hash Algorithms
+              (SHA and SHA-based HMAC and HKDF)", RFC 6234,
+              DOI 10.17487/RFC6234, May 2011,
+              <https://www.rfc-editor.org/rfc/rfc6234>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC8610]  Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
+              Definition Language (CDDL): A Notational Convention to
+              Express Concise Binary Object Representation (CBOR) and
+              JSON Data Structures", RFC 8610, DOI 10.17487/RFC8610,
+              June 2019, <https://www.rfc-editor.org/rfc/rfc8610>.
+
+   [RFC8949]  Bormann, C. and P. Hoffman, "Concise Binary Object
+              Representation (CBOR)", STD 94, RFC 8949,
+              DOI 10.17487/RFC8949, December 2020,
+              <https://www.rfc-editor.org/rfc/rfc8949>.
+
+   [SOFTSPACE-05]
+              lmtlssss, "softspace and softerspace: boundary-locked and
+              nested reversible state spaces, nested kinetic charts,
+              school-of-fish pod alignment, boundary-only language
+
+
+
+lmtlssss                  Expires 23 June 2027                 [Page 10]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+              membranes, and verifiable cavity memory", Work in
+              Progress, Internet-Draft, draft-lmtlssss-softspace-05, 20
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-lmtlssss-softspace-05>.
+
+11.2.  informative references
+
+   [LEAN-KINETIC-SCHOOL]
+              lmtlssss, "leanonme v1.1.0: lean 4.35.0 formal
+              specification spine including kinetic_school.lean (13
+              modules, 146 axiom-checked theorems)",
+              Software colonytech/leanonme commit 267d705, 20 December
+              2026.
+
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", BCP 205,
+              RFC 7942, DOI 10.17487/RFC7942, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7942>.
+
+Appendix A.  changes since draft-lmtlssss-liquidlight-00
+
+   *  Bound Layer-1 optical deposits to nested dyadic kinetic
+      softerspace charts (nested_pod_rank, disjoint pbit banks,
+      constant-slab N5 pod scaling) and local collision certificates
+      holding quiescent pod cavities at n3a = 0 sleep with zero deposits
+      and zero display work.
+
+   *  Specified active collision-front illumination under three-rule
+      school-of-fish pod alignment (school_couple_fwd/rev) for both
+      jolt_hosted_model and plato_native_model inhabitants strictly
+      inside unified_cavity with exterior_history_bytes = 0.
+
+   *  Mapped generative-law versus sparse N2 Shannon surprise directly
+      onto inline liquidlight N3a observer states (SLEEP, PHASE_TRACK,
+      DELTA_OBSERVE, DISCONTINUITY) within K = 12 reads per active
+      observer.
+
+   *  Bound Layer-2 CONIC/SOFT/plate optical deposits to highwayman GRP1
+      concentric geometric round-point plates with fail-closed raw-
+      language refusal and reversible removal.
+
+   *  Extended aquarius.liquidlight.v0 backwards-compatibly to
+      aquarius.liquidlight.v1 with optional keys 19
+      (KineticCollisionFrontDescriptor) and 20
+      (Grp1PlateIlluminationDescriptor), and vendored 6 kernel-verified
+      Lean 4.35.0 modules under proofs/lean/ with lean_spec lock
+      enforcement in architecture-lock.json.
+
+
+
+
+lmtlssss                  Expires 23 June 2027                 [Page 11]
+
+Internet-Draft                 liquidlight                 December 2026
+
+
+Author's Address
+
+   lmtlssss
+   colony.technology
+   Email: lmtlssss@colony.technology
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lmtlssss                  Expires 23 June 2027                 [Page 12]
