@@ -1,0 +1,48 @@
+{
+  "schema": "colony.liquidlight.ietf-post-status.v1",
+  "checked_at": "2026-12-20T14:09:40.626456+00:00",
+  "submission_id": "174573",
+  "name": "draft-lmtlssss-liquidlight",
+  "rev": "00",
+  "api_endpoint": "https://datatracker.ietf.org/api/submission",
+  "api_status": {
+    "id": "174573",
+    "state": "posted",
+    "state_desc": "Posted"
+  },
+  "idnits": "idnits 3.3.0 (submission mode): 0 errors, 0 warnings, 0 comments",
+  "doc_url": "https://datatracker.ietf.org/doc/html/draft-lmtlssss-liquidlight-00",
+  "doc_http_status": 200,
+  "doc_bytes": 314075,
+  "status_url": "https://datatracker.ietf.org/submit/status/174573/",
+  "api_status_url": "https://datatracker.ietf.org/api/submission/174573/status",
+  "submitter": "lmtlssss@colony.technology",
+  "verified_live_url": "https://datatracker.ietf.org/doc/draft-lmtlssss-liquidlight/00/",
+  "verified_live_http_status": 200,
+  "verified_live_bytes": 215567,
+  "canonical_doc_url": "https://datatracker.ietf.org/doc/draft-lmtlssss-liquidlight/",
+  "canonical_doc_http_status": 200,
+  "canonical_doc_bytes": 215555,
+  "files": {
+    "draft-lmtlssss-liquidlight-00.xml": {
+      "bytes": 155587,
+      "sha256": "226f450eeea1118122ab8c0f7a40ad092ff9ee567b449afddef1f12417cd3de3",
+      "md5": "19b6a0fe925a88556315195b736091e1"
+    },
+    "draft-lmtlssss-liquidlight-00.txt": {
+      "bytes": 173661,
+      "sha256": "04775a6e6d5adb0400787ec6744b7637f6aa6ebd92e36df353964bd708466cf7",
+      "md5": "50f87903d7e2e5b69964cdbd7d0a410d"
+    },
+    "draft-lmtlssss-liquidlight-00.html": {
+      "bytes": 312553,
+      "sha256": "08ab4787327cda9d9efd5ff4830881c0b96b3710d4cd64e845b4fa810d0e109c",
+      "md5": "0c113d77459bc12f5d15eb8b8cc899be"
+    },
+    "draft-lmtlssss-liquidlight-00.md": {
+      "bytes": 123961,
+      "sha256": "b0d66a58d12dff44c9665179072a01dd637aae63492707b4e25895e10c44cf91",
+      "md5": "80d8dcf428194ad41ad1f9fc8e7eca44"
+    }
+  }
+}
