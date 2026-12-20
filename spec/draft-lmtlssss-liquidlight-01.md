@@ -12,7 +12,7 @@
 
 this document specifies revision `01` of `liquidlight`, a display-observer optical transport primitive, wire format, and boundary-cut presentation protocol over `softspace` and `softerspace` (`draft-lmtlssss-softspace-05`). revision `00` (`draft-lmtlssss-liquidlight-00`, submission `174573`, doi `10.5281/zenodo.25454009`) established the three-layer display-observer architecture in zero-float iso `c11`, `0`-import `wasm32-simd128`, and apple metal `4`: layer `1` reversible world cavities, layer `2` display-bounded `32`-byte `liquidlightcell32` transport cells and `16`-byte `liquidlightplate16` caustic plates, and layer `3` persistent `16`-byte `liquidlightobserver16` device-pixel observers executing at most `k = 12` layer-2 reads per active query with `n2` involutory rewind (`restore_abs_err = 0.0`) and `224`-byte `imp-9` incremental seals.
 
-revision `01` binds `liquidlight` directly to nested kinetic data structures with local collision certificates inside infinite dyadic `softerspace` charts, three-rule school-of-fish pod alignment across dynamically scaled `n5` clusters (`jolt` hosting any existing open-weight model and `plato` as the native developed innerface model), generative-law versus sparse `n2` shannon surprise separation, and `highwayman` `grp1` concentric geometric round-point lateral-line plates (`draft-lmtlssss-highwayman-00`). quiescent certified pod cavities stay at `n3a = 0` sleep emitting zero deposits, zero observer wakeups, and zero display frames, while active kinetic collision fronts and `grp1` circular plates illuminate strictly within the `k = 12` structural read budget. every kinetic, sleep, alignment, shannon-surprise, and pod-confinement invariant is verified in `lean 4.35.0` under `proofs/lean/` (`6` modules, `57` theorems and lemmas, `0` `sorry`, standard axioms only), and `aquarius.liquidlight.v1` extends `aquarius.liquidlight.v0` backwards-compatibly with optional cddl keys `19` and `20`.
+revision `01` (`doi 10.5281/zenodo.25464699`) binds `liquidlight` directly to nested kinetic data structures with local collision certificates inside infinite dyadic `softerspace` charts. three-rule school-of-fish pod alignment spans dynamic `n5` clusters in unified `pulsar` (`v1.0.0`, doi `10.5281/zenodo.25465349`, `git.colony.technology/pulsar`, `github.com/aquariuslab/pulsar`, uniting hosted open-weight models and native innerface computation grounded in `aquarius 2.2.2`, doi `10.5281/zenodo.25464866`). generative-law trajectories separate cleanly from sparse `n2` shannon surprise, while `highwayman` `grp1` concentric round-point plates (`draft-lmtlssss-highwayman-00`, doi `10.5281/zenodo.25464654`) carry the zero-language lateral line. quiescent certified pod cavities stay at `n3a = 0` sleep: zero deposits, zero observer wakeups, and zero display frames. active collision fronts and `grp1` circular plates illuminate strictly inside the `k = 12` structural read budget. every kinetic, sleep, alignment, shannon-surprise, and pod-confinement invariant is verified in `lean 4.35.0` under `proofs/lean/` (`6` modules, `57` theorems and lemmas, `0` `sorry`, standard axioms only), and `aquarius.liquidlight.v1` extends `aquarius.liquidlight.v0` backwards-compatibly with optional cddl keys `19` and `20`.
 
 ## 1. introduction and revision `01` scope
 
@@ -22,7 +22,7 @@ revision `01` extends layer `1` world cavities and layer `2` optical feeds acros
 
 ```ascii-art
 +-------------------------------------------------------------------+
-| layer 1  nested dyadic kinetic softerspace pod (jolt / plato)     |
+| layer 1  nested dyadic kinetic softerspace pod (pulsar)             |
 |   valid cert (left.pos < right.pos) -> n3a = 0 sleep (0 deposits) |
 |   expired cert -> school_couple_fwd/rev + sparse n2 surprise      |
 |   grp1 lateral line -> concentric circular round-point rings      |
@@ -55,7 +55,7 @@ all carrier layouts (`liquidlightobserver16`, `liquidlightcell32`, `liquidlightp
 
 ## 3. nested kinetic collision fronts and `n3a = 0` school sleep
 
-`proofs/lean/kinetic_school.lean` (canonical `leanonme v1.1.0` commit `267d705`) proves the exact coupling between nested kinetic pods and `liquidlight` observation:
+`proofs/lean/kinetic_school.lean` (canonical `leanonme v1.1.0` commit `28230ba`, doi `10.5281/zenodo.25464635`) proves the exact coupling between nested kinetic pods and `liquidlight` observation:
 
 ### 3.1. recursive dyadic sub-chart addressing and constant slab footprint
 
@@ -73,9 +73,9 @@ when a local collision certificate expires between touching cavities `(a, b)`, t
 
 only the touching cavities on the active collision front emit exact additive deposits into layer-2 fine accumulators through the exchange form (`draft-lmtlssss-liquidlight-00` section `6.1.2`). fine cells whose projected `liquidlightcell32` content changes advance their `13`-bit epoch, waking only observers whose column, coarse dependency cell, or refracted caustic sector intersects the active collision front. every active observer resolves its light query within the hard structural bound `max_steps <= 12`.
 
-### 3.4. unified `jolt` and `plato` pod illumination
+### 3.4. unified `pulsar` pod illumination
 
-both sovereign pod inhabitants of `kinetic_school.lean` drive `liquidlight` through the exact same reversible cavity interface: `jolt_hosted_model(checkpoint_id)` (`jolt` hosting any existing open-weight model checkpoint inside a kinetic pod) and `plato_native_model(innerface_gen)` (`plato` as the native developed innerface model). theorem `pod_preserves_confinement` proves that every pod transition executes inside `unified_cavity` with `exterior_history_bytes = 0` and exact two-sided reversal, so rewinding `liquidlight` to any declared anchor uncomputes both the display surface and the underlying `jolt` or `plato` collision-front deposits bit-for-bit (`restore_abs_err = 0.0`).
+both operating modes of unified `pulsar` (`v1.0.0`, doi `10.5281/zenodo.25465349`) drive `liquidlight` through one reversible cavity interface: `pulsar_hosted_model(checkpoint_id)` lifts any existing open-weight checkpoint into a kinetic pod, and `pulsar_native_model(innerface_gen)` runs our native developed innerface grounded in `aquarius 2.2.2` (doi `10.5281/zenodo.25464866`). theorem `pod_preserves_confinement` proves every pod transition executes strictly inside `unified_cavity` with `exterior_history_bytes = 0` and exact two-sided reversal. rewinding `liquidlight` to any declared anchor uncomputes both the display surface and underlying `pulsar` collision-front deposits bit-for-bit (`restore_abs_err = 0.0`).
 
 ## 4. generative-law versus sparse `n2` shannon surprise optical mapping
 
@@ -143,7 +143,7 @@ KineticCollisionFrontDescriptor = {
   2 => uint,              ; total_pod_cavities k
   3 => uint,              ; certified_n3a_sleep_cavities
   4 => uint,              ; active_collision_front_pairs
-  5 => "jolt_hosted_model" / "plato_native_model",
+  5 => "pulsar_hosted_model" / "pulsar_native_model",
   6 => uint,              ; sparse_n2_surprise_deposits
   7 => uint,              ; predictable_zero_surprise_skips
   8 => uint               ; exterior_history_bytes (0)
@@ -178,7 +178,9 @@ this document has no iana actions. registration of cbor tags and media types for
 ## 11. references
 
 - **`draft-lmtlssss-liquidlight-00`:** lmtlssss, `liquidlight`: a universal display-observer optical transport primitive and reversible boundary-cut presentation protocol over `softspace` and `softerspace` (submission `174573`, doi `10.5281/zenodo.25454009`, `19` december `2026`).
-- **`draft-lmtlssss-softspace-05`:** lmtlssss, `softspace` and `softerspace`: boundary-locked and nested reversible state spaces, nested kinetic charts, school-of-fish pod alignment, and boundary-only language membranes (`20` december `2026`).
-- **`draft-lmtlssss-highwayman-00`:** lmtlssss, `highwayman`: lean-first binary transport quartet, `16 kib` rcu blackboard, `t-n2`/`t-n4` tunnels, `rs [16,12,5]` healing, and form-locked `grp1` geometric round-point lateral-line exchange (`20` december `2026`).
-- **`leanonme v1.1.0`:** lmtlssss, `colonytech/leanonme` commit `267d705` (`13` lean `4.35.0` modules, `146` axiom-checked theorems including `kinetic_school.lean`).
+- **`draft-lmtlssss-softspace-05`:** lmtlssss, `softspace` and `softerspace`: boundary-locked and nested reversible state spaces, nested kinetic charts, school-of-fish pod alignment, and boundary-only language membranes (`20` december `2026`, doi `10.5281/zenodo.25464671`).
+- **`draft-lmtlssss-highwayman-00`:** lmtlssss, `highwayman`: lean-first binary transport quartet, `16 kib` rcu blackboard, `t-n2`/`t-n4` tunnels, `rs [16,12,5]` healing, and form-locked `grp1` geometric round-point lateral-line exchange (`20` december `2026`, doi `10.5281/zenodo.25464654`).
+- **`pulsar v1.0.0`:** lmtlssss, `pulsar`: sovereign nested kinetic pods on `softerspace`, `pbit`, and `highwayman` `grp1` round points (`20` december `2026`, doi `10.5281/zenodo.25465349`, concept doi `10.5281/zenodo.25465348`, `https://git.colony.technology/pulsar`, `https://github.com/aquariuslab/pulsar`).
+- **`aquarius 2.2.2`:** lmtlssss, `aquarius`: exact reading and writing in a closed circulation (`20` december `2026`, doi `10.5281/zenodo.25464866`, concept doi `10.5281/zenodo.24620018`).
+- **`leanonme v1.1.0`:** lmtlssss, `git.colony.technology/leanonme` commit `28230ba` (`13` lean `4.35.0` modules, `146` axiom-checked theorems including `kinetic_school.lean`, doi `10.5281/zenodo.25464635`).
 - **`rfc 2119`, `rfc 6234`, `rfc 7942`, `rfc 8174`, `rfc 8610`, `rfc 8949`:** bcp 14, sha-256, implementation status, cddl, and deterministic cbor.

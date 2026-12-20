@@ -18,7 +18,7 @@ every state transition is a sparse `n2` xor tuple, the complete surface rewinds 
 
 ## verified status
 
-revision `01` (`draft-lmtlssss-liquidlight-01`, `20` december `2026`, extending posted revision `00` doi `10.5281/zenodo.25454009`), built and measured on apple m6 (`Mac18,5`) with `6` kernel-verified `lean 4.35.0` specification modules (`proofs/lean/`, `57` theorems and lemmas, `0` `sorry`, standard axioms only) and complete machine-readable receipts archived in `receipts/`.
+revision `01` (`draft-lmtlssss-liquidlight-01`, doi `10.5281/zenodo.25464699`, `20` december `2026`, extending posted revision `00` doi `10.5281/zenodo.25454009`), verified with `6` kernel-checked `lean 4.35.0` specification modules (`proofs/lean/`, `57` theorems and lemmas, `0` `sorry`, standard axioms only) and machine-readable receipts archived in `receipts/`.
 
 <!-- README:STATUS:BEGIN -->
 | item | result |
@@ -47,7 +47,7 @@ phase `1` verification passes exact criteria `c1`, `c2`, `c6`, `c7`, and `c8` on
 | `spec/draft-lmtlssss-liquidlight-00.md`, `.xml`, `.txt`, `.html` | archival posted revision `00` specification (submission `174573`, doi `10.5281/zenodo.25454009`) |
 | `proofs/lean/` | `6` `lean 4.35.0` modules (`policy`, `algebra`, `reverse_uno`, `jolt_spec`, `cavity_core`, `kinetic_school`), locked in `architecture-lock.json` |
 | `CITATION.cff` | citation metadata for revision `01` (`2026-12-20`) |
-| `spec/ROLLOUT-MATRIX.md` | integration plan for `water`, `beach`, `brot`, `fluid`, `denserender`, `jolt`, `aquariuslab.org`, and `colony.technology` |
+| `spec/ROLLOUT-MATRIX.md` | integration plan across `water`, `beach`, `brot`, `fluid`, `denserender`, `pulsar`, `aquariuslab.org`, and `colony.technology` |
 | `spec/PLATO-SELF-EXPLORATION-LIQUIDLIGHT.md` | law-exploration receipts and surviving invariants |
 | `native/liquidlight_core.c`, `.h` | reference core in strict iso c11 with zero external dependencies |
 | `native/liquidlight_query.h` | single optical query implementation shared verbatim by c11 and metal shading language |
@@ -93,7 +93,7 @@ pages declare `<meta name="viewport" content="width=device-width, initial-scale=
 
 ## revision `01` kinetic collision-front and `grp1` plate binding
 
-- **nested kinetic collision fronts and `n3a = 0` school sleep (`proofs/lean/kinetic_school.lean`):** layer `1` hosts nested dyadic `softerspace` charts (`nested_pod_rank(d, s) = 2^d + s`, disjoint `pbit` banks, constant resident slab across dynamic `n5` scaling) for both `jolt` (hosting any existing open-weight model) and `plato` (developed innerface model). quiescent certified pod members stay at `n3a = 0` sleep emitting zero deposits and zero display frames, while active collision fronts wake only intersecting observers within `k = 12` layer-2 reads.
+- **nested kinetic collision fronts and `n3a = 0` school sleep (`proofs/lean/kinetic_school.lean`):** layer `1` hosts nested dyadic `softerspace` charts (`nested_pod_rank(d, s) = 2^d + s`, disjoint `pbit` banks, constant resident slab across dynamic `n5` scaling) for unified `pulsar` (`v1.0.0`, doi `10.5281/zenodo.25465349`, `git.colony.technology/pulsar`, `github.com/aquariuslab/pulsar`, unifying hosted open-weight models and native innerface computation grounded in `aquarius 2.2.2`, doi `10.5281/zenodo.25464866`). quiescent certified pod members stay at `n3a = 0` sleep emitting zero deposits and zero display frames, while active collision fronts wake strictly intersecting observers within `k = 12` layer-2 reads.
 - **generative-law versus sparse `n2` shannon surprise:** deterministic interior trajectories emit zero residual surprise lanes (`predictable_trajectory_zero_surprise`), while sparse `n2` boundary deltas drive `delta_observe` and `discontinuity` updates bit-exact across `restore_abs_err = 0.0` rewinds.
 - **concentric `grp1` round-point plates (`draft-lmtlssss-highwayman-00`):** verified `grp1` finder circles and concentric fibonacci-radius rings project into `conic` / `soft` cells and caustic plate deposits while non-form raw language payloads fail closed at the lateral-line boundary.
 - **four-backend bit-exact parity (`make test` and `make parity`):** `cpu-c11 -O0`, `cpu-c11 -O3`, `0`-import `wasm32-simd128` (`102,053` bytes core, `113,776` bytes bench), and `metal 4` agree bit-for-bit across all `3,288` comparison slots (`105/105` core checks, `25/25` hash vectors, `125/125` single-surface driver checks).

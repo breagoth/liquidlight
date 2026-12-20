@@ -31,9 +31,10 @@ Abstract
    Revision 01 binds display-observer optical transport directly to
    nested kinetic data structures with local collision certificates
    inside infinite dyadic softerspace charts, three-rule school-of-fish
-   pod alignment across dynamic N5 clusters (both jolt hosting any
-   existing open-weight model and plato as the native developed
-   innerface model), generative-law versus sparse N2 Shannon surprise
+   pod alignment across dynamic N5 clusters in unified pulsar (v1.0.0,
+   DOI 10.5281/zenodo.25465349, unifying hosted open-weight models and
+   native innerface computation grounded in aquarius 2.2.2, DOI 10.5281/
+   zenodo.25464866), generative-law versus sparse N2 Shannon surprise
    separation, and highwayman GRP1 concentric geometric round-point
    lateral-line plates.  Quiescent certified pod cavities remain in n3a
    = 0 sleep emitting zero deposits, zero observer wakeups, and zero
@@ -49,7 +50,6 @@ Status of This Memo
 
    This Internet-Draft is submitted in full conformance with the
    provisions of BCP 78 and BCP 79.
-
 
 
 
@@ -93,7 +93,7 @@ Table of Contents
            memory  . . . . . . . . . . . . . . . . . . . . . . . . .   5
      3.2.  local collision certificates and n3a = 0 quiescent
            sleep . . . . . . . . . . . . . . . . . . . . . . . . . .   5
-     3.3.  illuminating active collision fronts across jolt and plato
+     3.3.  illuminating active collision fronts across pulsar
            pods  . . . . . . . . . . . . . . . . . . . . . . . . . .   5
    4.  generative-law versus sparse n2 shannon surprise optical
            mapping . . . . . . . . . . . . . . . . . . . . . . . . .   6
@@ -171,7 +171,7 @@ Internet-Draft                 liquidlight                 December 2026
 
 
    +---------------------------------------------------------------+
-   | layer 1  nested dyadic kinetic softerspace pod (jolt / plato) |
+   | layer 1  nested dyadic kinetic softerspace pod (pulsar)         |
    |   valid cert (left.pos < right.pos) -> n3a = 0 (0 deposits)   |
    |   expired cert -> school_couple_fwd/rev + sparse N2 surprise  |
    |   GRP1 lateral line -> concentric circular round-point rings  |
@@ -216,7 +216,7 @@ Internet-Draft                 liquidlight                 December 2026
 3.  nested kinetic collision fronts and n3a = 0 school sleep
 
    proofs/lean/kinetic_school.lean (synchronized with canonical leanonme
-   v1.1.0 commit 267d705 [LEAN-KINETIC-SCHOOL]) proves the mathematical
+   v1.1.0 commit 28230ba [LEAN-KINETIC-SCHOOL]) proves the mathematical
    invariants governing Layer-1 kinetic pods feeding liquidlight:
 
 
@@ -256,7 +256,7 @@ Internet-Draft                 liquidlight                 December 2026
    the single-surface driver requests zero display opportunities at
    rest.
 
-3.3.  illuminating active collision fronts across jolt and plato pods
+3.3.  illuminating active collision fronts across pulsar pods
 
    When a local collision certificate expires between touching cavities
    (a, b), the pod executes reversible three-rule school-of-fish
@@ -282,13 +282,13 @@ lmtlssss                  Expires 23 June 2027                  [Page 5]
 Internet-Draft                 liquidlight                 December 2026
 
 
-   Both sovereign pod runtime classes (jolt_hosted_model(checkpoint_id)
-   for jolt hosting any existing open-weight checkpoint and
-   plato_native_model(innerface_gen) for plato as the native developed
-   innerface model) execute strictly inside unified_cavity with
+   Both operating modes of unified pulsar [PULSAR-100] [AQUARIUS-222]
+   (pulsar_hosted_model(checkpoint_id) lifting any existing open-weight
+   checkpoint and pulsar_native_model(innerface_gen) running our native
+   developed innerface) execute strictly inside unified_cavity with
    exterior_history_bytes = 0 (theorem pod_preserves_confinement).
    Unfolding liquidlight to any declared anchor therefore restores both
-   optical slabs and pod collision-front state bit-for-bit
+   optical slabs and pulsar pod collision-front state bit-for-bit
    (restore_abs_err = 0.0).
 
 4.  generative-law versus sparse n2 shannon surprise optical mapping
@@ -422,7 +422,7 @@ Internet-Draft                 liquidlight                 December 2026
      2 => uint,              ; total_pod_cavities k
      3 => uint,              ; certified_n3a_sleep_cavities
      4 => uint,              ; active_collision_front_pairs
-     5 => "jolt_hosted_model" / "plato_native_model",
+     5 => "pulsar_hosted_model" / "pulsar_native_model",
      6 => uint,              ; sparse_n2_surprise_deposits
      7 => uint,              ; predictable_zero_surprise_skips
      8 => uint               ; exterior_history_bytes (0)
@@ -512,9 +512,9 @@ Internet-Draft                 liquidlight                 December 2026
               [16,12,5] erasure healing, and form-locked grp1 geometric
               round-point lateral-line exchange across nested kinetic
               pods", Work in Progress, Internet-Draft, draft-lmtlssss-
-              highwayman-00, 20 December 2026,
-              <https://datatracker.ietf.org/doc/html/draft-lmtlssss-
-              highwayman-00>.
+              highwayman-00, DOI 10.5281/zenodo.25464654, 20 December
+              2026, <https://datatracker.ietf.org/doc/html/draft-
+              lmtlssss-highwayman-00>.
 
    [LIQUIDLIGHT-00]
               lmtlssss, "liquidlight: a universal display-observer
@@ -563,18 +563,35 @@ Internet-Draft                 liquidlight                 December 2026
 
 
               membranes, and verifiable cavity memory", Work in
-              Progress, Internet-Draft, draft-lmtlssss-softspace-05, 20
-              December 2026, <https://datatracker.ietf.org/doc/html/
-              draft-lmtlssss-softspace-05>.
+              Progress, Internet-Draft, draft-lmtlssss-softspace-05,
+              DOI 10.5281/zenodo.25464671, 20 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-lmtlssss-
+              softspace-05>.
 
 11.2.  informative references
+
+   [AQUARIUS-222]
+              lmtlssss, "aquarius: exact reading and writing in a closed
+              circulation (version 2.2.2)", DOI 10.5281/zenodo.25464866,
+              20 December 2026,
+              <https://doi.org/10.5281/zenodo.25464866>.
 
    [LEAN-KINETIC-SCHOOL]
               lmtlssss, "leanonme v1.1.0: lean 4.35.0 formal
               specification spine including kinetic_school.lean (13
               modules, 146 axiom-checked theorems)",
-              Software colonytech/leanonme commit 267d705, 20 December
-              2026.
+              Software git.colony.technology/leanonme commit 28230ba,
+              DOI 10.5281/zenodo.25464635, 20 December 2026,
+              <https://doi.org/10.5281/zenodo.25464635>.
+
+   [PULSAR-100]
+              lmtlssss, "pulsar: sovereign nested kinetic pods on
+              softerspace, pbit, and highwayman grp1 round points
+              (version 1.0.0)", Software and
+              Monograph git.colony.technology/pulsar;
+              github.com/aquariuslab/pulsar,
+              DOI 10.5281/zenodo.25465349, 20 December 2026,
+              <https://doi.org/10.5281/zenodo.25465349>.
 
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", BCP 205,
@@ -591,8 +608,15 @@ Appendix A.  changes since draft-lmtlssss-liquidlight-00
 
    *  Specified active collision-front illumination under three-rule
       school-of-fish pod alignment (school_couple_fwd/rev) for both
-      jolt_hosted_model and plato_native_model inhabitants strictly
+      pulsar_hosted_model and pulsar_native_model inhabitants strictly
       inside unified_cavity with exterior_history_bytes = 0.
+
+
+
+lmtlssss                  Expires 23 June 2027                 [Page 11]
+
+Internet-Draft                 liquidlight                 December 2026
+
 
    *  Mapped generative-law versus sparse N2 Shannon surprise directly
       onto inline liquidlight N3a observer states (SLEEP, PHASE_TRACK,
@@ -610,35 +634,11 @@ Appendix A.  changes since draft-lmtlssss-liquidlight-00
       Lean 4.35.0 modules under proofs/lean/ with lean_spec lock
       enforcement in architecture-lock.json.
 
-
-
-
-lmtlssss                  Expires 23 June 2027                 [Page 11]
-
-Internet-Draft                 liquidlight                 December 2026
-
-
 Author's Address
 
    lmtlssss
    colony.technology
    Email: lmtlssss@colony.technology
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
