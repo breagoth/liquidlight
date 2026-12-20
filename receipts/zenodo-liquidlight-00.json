@@ -1,0 +1,54 @@
+{
+  "schema": "colony.zenodo.publication.v1",
+  "published_utc": "2026-12-20T14:17:54.573194+00:00",
+  "record_id": 25454009,
+  "doi": "10.5281/zenodo.25454009",
+  "concept_doi": "10.5281/zenodo.25454008",
+  "concept_recid": "25454008",
+  "doi_url": "https://doi.org/10.5281/zenodo.25454009",
+  "doi_http_status": 200,
+  "doi_resolved_url": "https://zenodo.org/records/25454009",
+  "record_url": "https://zenodo.org/records/25454009",
+  "record_http_status": 200,
+  "record_bytes": 93386,
+  "title": "liquidlight: a universal display-observer optical transport primitive and reversible boundary-cut presentation protocol over softspace and softerspace (ietf draft-lmtlssss-liquidlight-00)",
+  "version": "00",
+  "upload_type": "publication",
+  "license": "cc-by-4.0",
+  "state": "done",
+  "submitted": true,
+  "files": {
+    "draft-lmtlssss-liquidlight-00.xml": {
+      "bytes": 155587,
+      "sha256": "226f450eeea1118122ab8c0f7a40ad092ff9ee567b449afddef1f12417cd3de3",
+      "md5": "19b6a0fe925a88556315195b736091e1",
+      "zenodo_checksum": "md5:19b6a0fe925a88556315195b736091e1"
+    },
+    "draft-lmtlssss-liquidlight-00.txt": {
+      "bytes": 173661,
+      "sha256": "04775a6e6d5adb0400787ec6744b7637f6aa6ebd92e36df353964bd708466cf7",
+      "md5": "50f87903d7e2e5b69964cdbd7d0a410d",
+      "zenodo_checksum": "md5:50f87903d7e2e5b69964cdbd7d0a410d"
+    },
+    "draft-lmtlssss-liquidlight-00.html": {
+      "bytes": 312553,
+      "sha256": "08ab4787327cda9d9efd5ff4830881c0b96b3710d4cd64e845b4fa810d0e109c",
+      "md5": "0c113d77459bc12f5d15eb8b8cc899be",
+      "zenodo_checksum": "md5:0c113d77459bc12f5d15eb8b8cc899be"
+    },
+    "draft-lmtlssss-liquidlight-00.md": {
+      "bytes": 123961,
+      "sha256": "b0d66a58d12dff44c9665179072a01dd637aae63492707b4e25895e10c44cf91",
+      "md5": "80d8dcf428194ad41ad1f9fc8e7eca44",
+      "zenodo_checksum": "md5:80d8dcf428194ad41ad1f9fc8e7eca44"
+    },
+    "ietf-liquidlight-00-posted.json": {
+      "bytes": 1912,
+      "sha256": "cd758fd551a870a613aff311bf1e8b36d44a62109a707e6dc58c79d33b72f39a",
+      "md5": "a64ee9951df7c2442f72af6cbe09cdfc",
+      "zenodo_checksum": "md5:a64ee9951df7c2442f72af6cbe09cdfc"
+    }
+  },
+  "ietf_draft": "draft-lmtlssss-liquidlight-00",
+  "ietf_submission_id": "174573"
+}
