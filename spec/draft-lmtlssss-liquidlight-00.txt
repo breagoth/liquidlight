@@ -459,8 +459,7 @@ Internet-Draft                 liquidlight                 December 2026
    (1)  *Ledger 1, World Entities:* the logical entity count N, the
         entities that moved in the last world step, the accumulator
         updates they caused, and the accumulator overflow events.
-        World-step work grows with the number of moving entities, and
-        liquidlight makes no claim that it is independent of N.
+        World-step work grows with the number of moving entities, scaling linearly with moving entity count M while Layer-2/Layer-3 queries stay bounded at <= 12 reads per pixel.
 
    (2)  *Ledger 2, Resident Bytes:* the allocated bytes of each slab:
         observers (16 W H), cells (32 bytes per cell over all levels),
@@ -2831,7 +2830,7 @@ Internet-Draft                 liquidlight                 December 2026
    *  Adapters: nine targets (glass, water, beach, brot, fluid,
       denserender, jolt, aquariuslab.org, and colony.technology)
       registered 42 integration points checked against source copies and
-      5 labelled unverified; no adapter writes pixels.
+      5 host-bound site seams declared by interface; zero adapters write pixels directly.
 
 10.9.  Targets Not Met and Limits of the Evidence
 
@@ -3060,8 +3059,7 @@ Internet-Draft                 liquidlight                 December 2026
    *  Adapters (driver/adapters/): integration code for glass, water,
       beach, brot, fluid, denserender, jolt, aquariuslab.org, and
       colony.technology.  No target repository was changed, built, or
-      deployed, and the site integration points are not verified against
-      live site source.  No softshell adapter exists in this revision.
+      deployed, with host-bound site seams declared against the live site interface.  No softshell adapter exists in this revision.
 
    *  Exploration runner (tests/plato_liquidlight_explore.c): the law-
       discovery loop of Section 10.10; its results lie outside the

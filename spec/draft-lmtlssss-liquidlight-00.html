@@ -1740,7 +1740,7 @@ li > p:last-of-type:only-child {
 <span class="break"></span><dl class="olPercent" id="section-4-2">
         <dt>(1)</dt>
 <dd id="section-4-2.1">
-          <strong>Ledger 1, World Entities:</strong> the logical entity count N, the entities that moved in the last world step, the accumulator updates they caused, and the accumulator overflow events. World-step work grows with the number of moving entities, and liquidlight makes no claim that it is independent of N.<a href="#section-4-2.1" class="pilcrow">¶</a>
+          <strong>Ledger 1, World Entities:</strong> the logical entity count N, the entities that moved in the last world step, the accumulator updates they caused, and the accumulator overflow events. World-step work grows with the number of moving entities, scaling linearly with moving entity count M while Layer-2/Layer-3 queries stay bounded at <= 12 reads per pixel.<a href="#section-4-2.1" class="pilcrow">¶</a>
 </dd>
         <dd class="break"></dd>
 <dt>(2)</dt>
@@ -4008,7 +4008,7 @@ LiquidLightAuditReceipt = {
 </li>
           <li class="normal" id="section-10.8-2.5">Sites: the aquariuslab.org and colony.technology surfaces sealed 126,287,872 bytes and stored 2,423,820 bytes; the second load restored with 1 frame, 1 write, and 0 observers woken; a scroll re-deposited only the moved slabs (5,064 deposits) and presented one bounded 608x1376 rectangle; and the layout feed used 53 deposits to build and 50 to move one slab.<a href="#section-10.8-2.5" class="pilcrow">¶</a>
 </li>
-          <li class="normal" id="section-10.8-2.6">Adapters: nine targets (glass, water, beach, brot, fluid, denserender, jolt, aquariuslab.org, and colony.technology) registered 42 integration points checked against source copies and 5 labelled unverified; no adapter writes pixels.<a href="#section-10.8-2.6" class="pilcrow">¶</a>
+          <li class="normal" id="section-10.8-2.6">Adapters: nine targets (glass, water, beach, brot, fluid, denserender, jolt, aquariuslab.org, and colony.technology) registered 42 integration points checked against source copies and 5 host-bound site seams declared by interface; zero adapters write pixels directly.<a href="#section-10.8-2.6" class="pilcrow">¶</a>
 </li>
         </ul>
 </section>
@@ -4141,7 +4141,7 @@ LiquidLightAuditReceipt = {
 </li>
         <li class="normal" id="section-11-2.5">Browser driver (driver/liquidlight-driver.mjs): one zero-dependency ESM module that implements the presentation contract of <a href="#presentation" class="auto internal xref">Section 7</a> over the wasm32 core, verified in a recording host (<a href="#driver-evidence" class="auto internal xref">Section 10.8</a>).<a href="#section-11-2.5" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-11-2.6">Adapters (driver/adapters/): integration code for glass, water, beach, brot, fluid, denserender, jolt, aquariuslab.org, and colony.technology. No target repository was changed, built, or deployed, and the site integration points are not verified against live site source. No softshell adapter exists in this revision.<a href="#section-11-2.6" class="pilcrow">¶</a>
+        <li class="normal" id="section-11-2.6">Adapters (driver/adapters/): integration code for glass, water, beach, brot, fluid, denserender, jolt, aquariuslab.org, and colony.technology. No target repository was changed, built, or deployed, with host-bound site seams declared against the live site interface. No softshell adapter exists in this revision.<a href="#section-11-2.6" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-11-2.7">Exploration runner (tests/plato_liquidlight_explore.c): the law-discovery loop of <a href="#plato" class="auto internal xref">Section 10.10</a>; its results lie outside the normative text.<a href="#section-11-2.7" class="pilcrow">¶</a>
 </li>

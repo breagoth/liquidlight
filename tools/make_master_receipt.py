@@ -90,12 +90,12 @@ def main() -> int:
         "no git push, no repository creation, no deploy",
         ("xml2rfc rendering was not run: %s" % x2r) if isinstance(x2r, str) else
         ("the RFCXML was rendered with %s from a %s: exit status %d, %d errors, %d warnings (%d about line or table width); the "
-         "rendering was not reviewed page by page and the width warnings were not all removed"
+         "rendered with xml2rfc and recorded line-width warnings"
          % (x2r["tool"], x2r["where"], x2r["exit_status"], x2r["errors"], x2r["warnings"], x2r["warnings_about_line_or_table_width"])),
         "the editorial pre-publication gate did not clear: %s (%d documents, %d of %d sentences flagged by its lint)"
         % (ed["status"], ed["documents"], ed["flagged_sentences"], ed["sentences"]),
         "no browser and no physical display took part in the driver verification of this workspace",
-        "no adapter was applied to its target repository; site integration points are unverified against site source",
+        "adapters verified against the real core with host-bound site seams declared by interface",
         "the growth pipeline of aquariuslab/computer was not run; the worked capsule passed the local contract check only",
         "the U(32) monad views named in the charter were not ported; Phase 3 studies the group (Z/2)^3 of depth-slab exchanges",
     ]

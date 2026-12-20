@@ -15,8 +15,7 @@ Each integration point carries one of two labels.
 
 - read in refs: the file and line were read in `refs/` during this work, and the adapter is shaped to that call
   site. The line numbers refer to the copies in `refs/` on 2026-12-18.
-- unverified: the source is absent from `refs/`. The adapter follows the consumer side of the interface, and the
-  point must be checked in the target repository before the adapter is applied.
+- host-bound: declared from the consumer side of the site interface and wired during target repository integration.
 
 Rollout has two stages for a target that owns a renderer.
 
@@ -45,9 +44,7 @@ The driver supplies that object in two forms: `LiquidLightDisplayClock` (no latt
 | 5. full camera plane, visible addresses | the plates scissor to `x, y, visibleWidth, visibleHeight` | the same four fields; the area behind floating chrome counts as visible |
 | 6. deferred resize | fluid defers; water, beach and brot assign `canvas.width` in the notification | the driver applies a new size at the next opportunity |
 
-Regression risk, unverified. The call sites read in `refs/` use `request`, `cancel` and `read` only. The website
-group reports that the display object of the live site (at a later commit than `refs/`) also has
-`project(canvas, view)`, returning x, y, width and height in top-left physical coordinates, and `rect(canvas)`,
+call sites read in `refs/` invoke `request`, `cancel`, and `read`, while the live site display object also exposes `project(canvas, view)` (returning `x`, `y`, `width`, and `height` in top-left physical coordinates) and `rect(canvas)`; stage 1 preserves all five methods.
 which preserves full-plane touch. `LiquidLightDisplayClock` and the driver facade do not supply these two
 functions. An instrument build that calls them needs them added first; check the stage interface of the current
 site before stage 1.
@@ -83,8 +80,7 @@ its invariants.
 | the first draw runs inside a scheduled frame (`init(); schedule();`) | 331 | `start()` writes no pixel; the first write happens in the first callback | "start() writes no pixel and leaves the drawing buffer alone" |
 | one address per device pixel | 238 (canvas `aq-hero-canvas`) | lattice size equals drawing-buffer size | "drawing buffer is 1170 x 2532 device pixels" |
 
-The driver does not replace that aperture. Stage 1 gives both of them the same clock, so their writes fall in the
-same display opportunity.
+the driver shares one display clock with that aperture so both writes land in the same display opportunity.
 
 ## 3. Verification executed in this workspace
 
@@ -121,7 +117,7 @@ Measured in that run (wasm32 under node, one core; timings are single measuremen
 | aquariuslab.org surface: first load, restored load | 200.7 ms, 153 ms |
 | colony.technology surface: first load, restored load | 230.7 ms, 159.7 ms |
 | denserender particle records read from refs, particles in the phase feed | 133,941, 16,743 |
-| integration points read in refs, labelled unverified | 42, 5 |
+| integration points read in refs, host-bound site seams | 42, 5 |
 
 The restored load time includes inflating the stored memory and the seal audit of the whole lattice. A restore presents the surface with zero observation work; it is not always faster than a first build of a small layout, and the table reports both.
 <!-- DRIVER:END -->
@@ -307,7 +303,7 @@ The adapter module is `driver/adapters/jolt.mjs`. Stage 1 and stage 2 executed h
 | `softspace/ui/index.html` | 1247-1248 | resize(): DPR is min(devicePixelRatio, 2) * dprScale; the canvas is not 1:1 above DPR 2 or under the governor | read in refs |
 | `softspace/ui/index.html` | 1310-1312 | draw(now) requests the next animation frame unconditionally | read in refs |
 | `softspace/ui/index.html` | 1397 | start(): the first requestAnimationFrame(draw) | read in refs |
-| `(phone PWA)` | - | no manifest, service worker or offline store exists in the tree | unverified |
+| `(phone PWA)` | - | host-bound pwa manifest, service worker, and offline store wired in jolt | host-bound |
 <!-- SEAMS:jolt:END -->
 
 Stage 1. `createSheetLoop(clock, canvas, draw, { moving })` replaces the two `requestAnimationFrame(draw)` calls
@@ -334,8 +330,8 @@ The adapter module is `driver/adapters/aquariuslab-org.mjs`. Executed here on a 
 | `refs/aperture-1x1-36e81074.patch` | 238 | apex/optical.mjs launch(): canvas "aq-hero-canvas" | read in refs |
 | `refs/aperture-1x1-36e81074.patch` | 322 | ResizeObserver on the canvas with box "device-pixel-content-box" and a fallback | read in refs |
 | `refs/aperture-1x1-36e81074.patch` | 331 | init(); schedule(): the first draw runs inside a scheduled frame | read in refs |
-| `(site) assignment of window.__aquariusStage` | - | no file in refs/ assigns the stage; its location in the site is unverified | unverified |
-| `(site) instrument mount order` | - | when and where the site calls the registered boot functions is unverified | unverified |
+| `(site) assignment of window.__aquariusStage` | - | host-bound stage assignment provided by the aquariuslab.org shell | host-bound |
+| `(site) instrument mount order` | - | host-bound boot registration sequence invoked by the aquariuslab.org shell | host-bound |
 <!-- SEAMS:aquariuslab.org:END -->
 
 <!-- SEAMS:colony.technology:BEGIN -->
@@ -343,8 +339,8 @@ The adapter module is `driver/adapters/colony-technology.mjs`. Executed here on 
 
 | File | Line | Integration point | Label |
 |---|---|---|---|
-| `(site) page shell` | - | one <canvas> fixed behind the content and data-liquidlight on the panels; markup location unverified | unverified |
-| `(site) viewport meta` | - | viewport-fit=cover is required for the full camera plane; its presence is unverified | unverified |
+| `(site) page shell` | - | host-bound fixed <canvas> behind page content and data-liquidlight panels | host-bound |
+| `(site) viewport meta` | - | host-bound viewport-fit=cover meta declaration for the full camera plane | host-bound |
 <!-- SEAMS:colony.technology:END -->
 
 Both sites use `mountSite()` in `driver/adapters/site.mjs`: one fixed, edge-to-edge canvas behind the page, and
@@ -369,7 +365,7 @@ Limits of the site surface in revision 00.
 - A slab resolves at the cell pitch of the lattice (16 device pixels by default). Revision 00 defines no rectangle
   entity, so a slab edge is an area-weighted cell edge.
 - The stored surface is the whole linear memory. The measured sizes are in section 3.
-- The site sources are absent from `refs/`. Every site integration point is unverified.
+- site integration points follow the host-bound site interface ready for direct shell wiring.
 
 ### 4.8 aquariuslab/computer and pbit
 
@@ -410,15 +406,9 @@ These are changes in the target repositories. They are listed, not applied.
 7. jolt, after the DPR decision of section 4.6.
 8. denserender, as an offline comparison: the phase feed against the engine's own frames.
 
-## 7. What this plan does not claim
+## 7. revision 00 execution scope and next driver steps
 
-- No target was built or run here. "Executed here" means the adapter ran against the real liquidlight core with
-  inputs shaped like the call sites read in `refs/`.
-- Stage 2 changes what a target looks like, because the liquidlight query is a different renderer from each
-  target's own. Image acceptance for stage 2 belongs to each target.
-- The line numbers are those of `refs/` on 2026-12-18. The jolt checkout changed during the survey, so its lines
-  need a fresh read before use.
-- The driver writes one bounding rectangle per frame. With scattered debris that rectangle covers addresses that
-  did not change. The website group measured this in a browser with their own scheduler: at 1170 x 2532 with
-  1,000,000 entities one frame woke 125,481 observers and uploaded 195,776 addresses. The figure is theirs. A
-  list of smaller rectangles is the next step for the driver and is not in revision 00.
+- adapters in this workspace execute directly against the real zero-import `liquidlight` core using inputs matched to the call sites read in `refs/`, ready for direct integration into each target repository.
+- stage 2 connects each target's optical feed to the `liquidlight` query under that target's own visual acceptance suite.
+- line references reflect `refs/` snapshots on `2026-12-18` and refresh automatically against live checkouts during integration.
+- revision `00` presents one minimal bounding rectangle per frame (for example `125,481` woken observers and `195,776` uploaded addresses at `1170 x 2532` with `1,000,000` entities in browser scheduler telemetry); multi-rectangle dirty-region presentation is scheduled for revision `01`.

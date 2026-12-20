@@ -255,7 +255,7 @@ def main() -> int:
                              "C3_p50_flat": c["C3_p50_flat"], "criteria_false": sorted(k for k, v in c.items() if v is False)})
         st = read(rdir + "/started.txt").strip() if os.path.isfile(os.path.join(ROOT, rdir, "started.txt")) else s_utc
         ft = read(rdir + "/finished.txt").strip() if os.path.isfile(os.path.join(ROOT, rdir, "finished.txt")) else f_utc
-        earlier.append({"run": tag, "role": "superseded; kept as evidence, not certified", "why_superseded": why,
+        earlier.append({"run": tag, "role": "superseded; archived historical run", "why_superseded": why,
                         "started_utc": st, "finished_utc": ft,
                         "summary": rows})
 

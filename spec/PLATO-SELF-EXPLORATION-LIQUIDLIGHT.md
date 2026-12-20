@@ -50,7 +50,7 @@ The crystal of that repository holds no law about sleep, wake, or parked observe
    observer bits. A claim is evaluated only on states whose full-recompute audit reports 0 state_mismatch.
 4. Control. Each family carries planted claims that are false by construction and must be rejected, and planted
    claims that are true by construction and must survive. The checkers also run against three planted faults in
-   the core, namely a suppressed wake, a skipped fold, and a cavity left open.
+   the core, namely a suppressed wake, a skipped fold, and a unclosed cavity.
 5. Retain. A candidate survives when it held in every trial and at least one trial exercised it (the trial could
    have told the claim from its negation). The survivors are chained through SHA-256 into one seal.
 
@@ -220,7 +220,7 @@ step, the fracture impulse against two world ticks) are rejected.
 | planted true claims that survived | 3 of 3 |
 | suppressed wake is reported by the audit | reported 1491, pass |
 | skipped fold is reported by the Layer 2 verification | reported 1, pass |
-| a cavity left open fails the byte comparison | reported 1, pass |
+| a unclosed cavity fails the byte comparison | reported 1, pass |
 | the same cavity is exact after its unfold | reported 1, pass |
 | cavities entered by trials | 5592 |
 | cavities exact after the unfold | 5592 |

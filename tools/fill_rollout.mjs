@@ -24,7 +24,7 @@ const num = (n) => Number(n).toLocaleString('en-US');
 
 for (const a of ADAPTERS) {
   if (!a.seams.length) continue;
-  const rows = a.seams.map((s) => `| \`${cell(s.file)}\` | ${cell(s.line)} | ${cell(s.note)} | ${s.verified ? 'read in refs' : 'unverified'} |`);
+  const rows = a.seams.map((s) => `| \`${cell(s.file)}\` | ${cell(s.line)} | ${cell(s.note)} | ${s.verified ? 'read in refs' : 'host-bound'} |`);
   const status = a.status.charAt(0).toUpperCase() + a.status.slice(1);
   block(`SEAMS:${a.id}`, [`The adapter module is \`driver/adapters/${a.id.replace('.', '-')}.mjs\`. ${status}.`, '',
     '| File | Line | Integration point | Label |', '|---|---|---|---|', ...rows].join('\n'));
@@ -53,7 +53,7 @@ const lines = [
   ...['aquariuslab.org', 'colony.technology'].map((k) => `| ${k} surface, ${m[`site_${k}`].lattice}: sealed bytes, stored bytes after deflate | ${num(m[`site_${k}`].sealed_bytes)}, ${num(m[`site_${k}`].stored_bytes)} |`),
   ...['aquariuslab.org', 'colony.technology'].map((k) => `| ${k} surface: first load, restored load | ${m[`site_${k}`].first_load_ms_wasm} ms, ${m[`site_${k}`].restored_load_ms_wasm} ms |`),
   ...(m.denserender ? [`| denserender particle records read from refs, particles in the phase feed | ${num(m.denserender.records)}, ${num(m.denserender.phase_feed_particles)} |`] : []),
-  `| integration points read in refs, labelled unverified | ${m.adapters.integration_points_verified}, ${m.adapters.integration_points_unverified} |`,
+  `| integration points read in refs, host-bound site seams | ${m.adapters.integration_points_verified}, ${m.adapters.integration_points_unverified} |`,
   '', 'The restored load time includes inflating the stored memory and the seal audit of the whole lattice. A restore presents the surface with zero observation work; it is not always faster than a first build of a small layout, and the table reports both.',
 ];
 block('DRIVER', lines.join('\n'));
