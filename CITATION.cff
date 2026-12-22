@@ -5,7 +5,7 @@ version: "01"
 date-released: 2026-12-20
 doi: 10.5281/zenodo.25454008
 url: "https://datatracker.ietf.org/doc/draft-lmtlssss-liquidlight/"
-repository-code: "https://git.colony.technology/colonytech/liquidlight"
+repository-code: "https://git.colony.technology/liquidlight"
 license: MIT
 authors:
   - name: "lmtlssss"
