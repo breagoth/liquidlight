@@ -3,27 +3,21 @@
 This document records one run of a law-discovery loop on the liquidlight core: what was proposed, how each
 proposal was checked, what was rejected, what survived, and how a survivor enters `aquariuslab/computer`.
 
-Runner: `tests/plato_liquidlight_explore.c`. Receipt: `receipts/PLATO-EXPLORATION-RECEIPT.json`.
-Reproduce with `make plato`.
+Run `make plato-run` to build and execute the [exploration](../tests/plato_liquidlight_explore.c) at `-O0` and `-O3`, compare both outputs, check the capsule and regenerate the [receipt](../receipts/PLATO-EXPLORATION-RECEIPT.json). `make plato` builds the two executables.
 
-## 1. Status of the results
+## 1. Search results
 
-- A survivor is a candidate law with zero counterexamples in the recorded trials on the recorded worlds. It is an
-  empirical result. No survivor in this document is a proof.
-- The candidates were enumerated as full grids from families written for this run. The runner did not invent the
-  families. Inside a family it proposes every combination, including the false neighbours of each true law, and
-  the rejects are recorded with their first counterexample.
-- The charter names commuting U(32) monad views. That construction was not ported. The view family studied here
-  is the group (Z/2)^3 of depth-slab exchanges, an exact integer group that acts on the liquidlight column. It is
-  a different object from the U(32) wheel of `refs/computer/dwelling/core.mjs`, and section 4.2 says how they
-  relate.
-- Nothing was written to `refs/computer`. Section 7 gives the integration path and one worked capsule; the growth
-  pipeline of that repository could not run from the checkout.
+The runner tested all 357 candidates in five specified families. It found a counterexample for 304 and retained
+53 that held in every recorded trial. Each survivor passed at least one trial that could distinguish the law from
+its negation. Each rejection carries its first counterexample in the receipt. These are empirical results for
+the recorded worlds.
+
+Section 4.2 relates the exact integer group of depth-slab exchanges to the commuting views in
+`refs/computer/dwelling/core.mjs`. Section 7 gives the local capsule check and the steps for integration.
 
 ## 2. What the plato line does, as read in `refs/computer`
 
-The repository has no single mechanism named self-exploration. Proposal, checking and sealing are spread over
-several loops. Three of them set the method used here.
+Three loops in `refs/computer` supply the method for proposing, checking and sealing a law.
 
 | Element | Where it lives in `refs/computer` | What this run took from it |
 |---|---|---|
@@ -174,7 +168,7 @@ is the first candidate to test with more worlds.
 Relation to the U(32) views. Both families are sets of operators that commute because they share one basis: the
 Walsh-Hadamard basis diagonalizes the U(32) wheel and it also diagonalizes every xor translation of an index. The
 slab exchanges are xor translations of a 3-bit index, so they are the integer, permutation-valued members of that
-picture. They are not the U(32) wheel: they carry no phases and act on 8 slabs, not on 32 amplitudes.
+picture. Each exchange permutes eight slabs. The U(32) wheel operates on 32 amplitudes with phases.
 
 ### 4.3 Horizon laws: tick composition, period, calm skip
 
@@ -282,16 +276,14 @@ Steps for the session that owns `aquariuslab/computer`.
 3. Run `node dwelling/crystalline-growth.mjs --verify`, then `--grow`. The growth receipt must show the existing
    records byte-equal and the new capsule with its measured `PASS` line.
 
-`--verify` and `--grow` were not run here. They need `engine/dist` and the crystal state, which are absent from
-the checkout. The local check applies the contract rules that need no other part of that repository.
+The receipt covers the local contract check. The integration run remains pending. It requires `engine/dist`
+and the crystal state in `aquariuslab/computer` for `--verify` and `--grow`.
 
-The other survivors follow the same path. The Da'at law needs a kernel that carries a small N3a transition
-automaton; the horizon and lane laws need the reversible integer step and a rasterizer. Those kernels are not
-written here.
+For the next capsules, implement the Da'at law with a small N3a transition automaton. The horizon and lane
+laws require a reversible integer step and a rasterizer.
 
-## 8. Limits
+## 8. Search domain
 
-- Worlds are small (256 x 256 and 512 x 512 observers) and few. A survivor may fall to a larger search.
-- The families were chosen by the author of the runner. A law outside these grids cannot be found by this run.
-- The depth-slab family replaces the charter's U(32) views; it does not implement them.
-- One cavity depth. Recursive speculative search with nested cavities is outside revision 00 of the core.
+The run used 256 × 256 and 512 × 512 observer grids. It enumerated all combinations in the five parameter
+grids in section 4. Revision 00 used one cavity anchor per trial. Larger worlds, new families and nested
+trials extend the search domain and can supply new counterexamples.

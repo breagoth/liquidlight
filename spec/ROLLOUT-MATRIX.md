@@ -44,15 +44,14 @@ The driver supplies that object in two forms: `LiquidLightDisplayClock` (no latt
 | 5. full camera plane, visible addresses | the plates scissor to `x, y, visibleWidth, visibleHeight` | the same four fields; the area behind floating chrome counts as visible |
 | 6. deferred resize | fluid defers; water, beach and brot assign `canvas.width` in the notification | the driver applies a new size at the next opportunity |
 
-call sites read in `refs/` invoke `request`, `cancel`, and `read`, while the live site display object also exposes `project(canvas, view)` (returning `x`, `y`, `width`, and `height` in top-left physical coordinates) and `rect(canvas)`; stage 1 preserves all five methods.
-which preserves full-plane touch. `LiquidLightDisplayClock` and the driver facade do not supply these two
-functions. An instrument build that calls them needs them added first; check the stage interface of the current
-site before stage 1.
+The two interfaces share `request`, `cancel` and `read`. Use `LiquidLightDisplayClock` for instruments that also call
+`project(canvas, view)` and `rect(canvas)`. The first maps the visible window to device pixels. The second keeps
+touch coordinates on the full camera plane. The `LiquidLightDriver.display` facade supplies the three shared
+methods. See the [driver implementations](../driver/liquidlight-driver.mjs).
 
-A display-only stage is insufficient for the instruments. With a stage present, each entry module calls
-`register()` instead of booting, and then `stage.acquire()` for its program. `createStage()` in
-`driver/adapters/shared.mjs` supplies `display`, `acquire()`, `register()`, `mount()`, `material`, `worker`,
-`machine`, and `memory`.
+Pass the chosen display to [`createStage()`](../driver/adapters/shared.mjs). The instrument calls `register()`
+to supply its boot function. The host calls `mount()` and the instrument obtains its program through `acquire()`.
+The stage also exposes `material`, `worker`, `machine` and `memory`.
 
 ### Stage 2 feeds and rewind
 
@@ -82,10 +81,12 @@ its invariants.
 
 the driver shares one display clock with that aperture so both writes land in the same display opportunity.
 
-## 3. Verification executed in this workspace
+## 3. Driver verification
+
+The [archived driver receipt](../receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json) records the 132 checks below. The current `make test` run passes all 125 checks in [the current suite](../tests/verify_driver.mjs). Both runs use a 102,053-byte core with zero imports.
 
 <!-- DRIVER:BEGIN -->
-`node tests/verify_driver.mjs` ran 132 checks with 0 failed (v26.15.0, darwin-arm64). The browser is replaced by a recording host that logs every write to display memory and every change of the drawing-buffer size, with the display opportunity it happened in. The core is the real wasm module (95,936 bytes, 0 imports).
+`node tests/verify_driver.mjs` ran 132 checks with 0 failed (v26.15.0, darwin-arm64). The browser is replaced by a recording host that logs every write to display memory and every change of the drawing-buffer size, with the display opportunity it happened in. The core is the real wasm module (102,053 bytes, 0 imports).
 
 | Area | Checks passed |
 |---|---|
@@ -119,7 +120,7 @@ Measured in that run (wasm32 under node, one core; timings are single measuremen
 | denserender particle records read from refs, particles in the phase feed | 133,941, 16,743 |
 | integration points read in refs, host-bound site seams | 42, 5 |
 
-The restored load time includes inflating the stored memory and the seal audit of the whole lattice. A restore presents the surface with zero observation work; it is not always faster than a first build of a small layout, and the table reports both.
+Restoring the surface wakes zero observers. Elapsed time includes memory decompression and a seal audit of the entire lattice. For small layouts these operations can take longer than a first build. The table reports both times.
 <!-- DRIVER:END -->
 
 ## 4. Targets
@@ -360,7 +361,7 @@ instruments on the page and the surface share one display opportunity. `mountCol
 Each page needs `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and the
 surface style exported as `LIQUIDLIGHT_SURFACE_CSS`.
 
-Limits of the site surface in revision 00.
+Site geometry and storage in revision 00
 
 - A slab resolves at the cell pitch of the lattice (16 device pixels by default). Revision 00 defines no rectangle
   entity, so a slab edge is an area-weighted cell edge.

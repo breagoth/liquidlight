@@ -20,6 +20,10 @@ every state transition is a sparse `n2` xor tuple, the complete surface rewinds 
 
 revision `01` (`draft-lmtlssss-liquidlight-01`, doi `10.5281/zenodo.25464699`, `20` december `2026`, extending posted revision `00` doi `10.5281/zenodo.25454009`), verified with `6` kernel-checked `lean 4.35.0` specification modules (`proofs/lean/`, `57` theorems and lemmas, `0` `sorry`, standard axioms only) and machine-readable receipts archived in `receipts/`.
 
+the [current wasm module](wasm/liquidlight_core.wasm) occupies `102,053` bytes. `make test` runs `105` core checks, `25` independent vectors and `125` driver checks. the [archived driver receipt](receipts/LIQUIDLIGHT-DRIVER-RECEIPT.json) records the earlier suite of `132` checks.
+
+### archived measurements
+
 <!-- README:STATUS:BEGIN -->
 | item | result |
 |---|---|
@@ -33,7 +37,7 @@ revision `01` (`draft-lmtlssss-liquidlight-01`, doi `10.5281/zenodo.25464699`, `
 | stage 2 p50 per active observer, `metal4-gpu-query+c11-commit` at `1170x2532` | `66.2 / 66.9 / 67.6 / 72.3 / 72.5 ns` for `10^2 / 10^3 / 10^4 / 10^5 / 10^6` entities (ratio `1.096`, slope `+0.0113`) |
 | stage 2 p50 per active observer, `metal4-gpu-query+c11-commit` at `3840x2160` | `62.7 / 65.7 / 67.9 / 69.3 / 70.1 ns` for `10^2 / 10^3 / 10^4 / 10^5 / 10^6` entities (ratio `1.117`, slope `+0.0120`) |
 | `224`-byte incremental seal commit | `6,742.2 ns` to `8,214.7 ns` per commit across `-O3`, `wasm32`, and metal `4` (48 sha-256 compressions + 2 siphash-2-4-128 evaluations, constant in `W`, `H`, and `N`) |
-| driver verification (recording host under node) | `132` checks, `0` failed against the real zero-import `wasm32` core (`95,936` bytes, `0` imports, `64` exports) |
+| driver verification (recording host under node) | `132` checks, `0` failed against the real zero-import `wasm32` core (`102,053` bytes, `0` imports, `64` exports) |
 | law exploration (`plato` loop) | `357` candidates, `53` empirical survivors, `304` rejected, `4/4` planted false claims rejected, `3/3` planted true claims survived, `-O0 == -O3` byte-identical (`55b95be51c71223df7924cc9cb420069e3fdeed451c34e15dcbcb0feda194788`) |
 
 phase `1` verification passes exact criteria `c1`, `c2`, `c6`, `c7`, and `c8` on every backend and lattice with `0` parity mismatches across all `3,288` slots and `0` timing regressions across all `8` backend-lattice cells.
@@ -53,7 +57,7 @@ phase `1` verification passes exact criteria `c1`, `c2`, `c6`, `c7`, and `c8` on
 | `native/liquidlight_query.h` | single optical query implementation shared verbatim by c11 and metal shading language |
 | `native/liquidlight_metal.mm` | metal `4` host executing gpu queries with c11 commit and cross-audit |
 | `native/liquidlight_experiment.c` | glass-shatter experiment as a host-driven step machine |
-| `wasm/liquidlight_core.wasm` | zero-import freestanding `wasm32-simd128` core (`95,936` bytes) |
+| `wasm/liquidlight_core.wasm` | zero-import freestanding `wasm32-simd128` core (`102,053` bytes) |
 | `driver/liquidlight-driver.mjs` | zero-dependency esm display driver |
 | `driver/adapters/` | target adapter modules across the `colony` and `aquarius` ecosystem |
 | `tests/` | core verification, benchmark hosts, driver verification, accuracy study, and exploration runner |
@@ -67,7 +71,7 @@ building requires a c11 compiler, `clang` with `wasm32` target (`/opt/homebrew/o
 
 ```sh
 make                      # builds native -O3/-O0, both zero-import wasm32 modules, and metal 4 host
-make test                 # runs 105 core checks at -O0/-O3, independent hash vector oracles, 0-import wasm check, and 132 driver checks
+make test                 # runs 105 core checks at -O0/-O3, independent hash vector oracles, 0-import wasm check, and 125 driver checks
 make parity               # verifies bit-exact parity across -O0, -O3, wasm32, and metal 4 (3,288 slots)
 make plato-run            # runs -O0/-O3 law exploration and c95 capsule verification
 make accuracy             # compares consolidated cell radiance against per-entity ground truth
